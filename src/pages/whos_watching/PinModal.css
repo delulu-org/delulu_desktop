@@ -1,0 +1,192 @@
+.pin-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: calc(var(--z-titlebar, 1000) - 10);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    animation: pinFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes pinFadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+.pin-modal-card {
+    position: relative;
+    width: 100%;
+    max-width: 380px;
+    padding: 28px 26px 24px;
+    background: #111218;
+    border: 1.5px solid rgba(255, 255, 255, 0.12);
+    border-radius: 20px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.8), 0 0 1px 1px rgba(255, 255, 255, 0.05);
+    display: flex;
+    flex-direction: column;
+    animation: pinCardScale 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    box-sizing: border-box;
+}
+
+@keyframes pinCardScale {
+    from {
+        opacity: 0;
+        transform: scale(0.96) translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+.pin-close-btn {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: rgba(255, 255, 255, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.18s ease;
+}
+
+.pin-close-btn:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+}
+
+/* Header Row: Circle Avatar Left, Profile Name Right */
+.pin-profile-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding-right: 32px;
+}
+
+.pin-avatar-thumb {
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1.5px solid rgba(255, 255, 255, 0.15);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.pin-avatar-blobatar {
+    width: 100% !important;
+    height: 100% !important;
+    display: block;
+}
+
+.pin-profile-name {
+    font-size: 1.45rem;
+    font-weight: 600;
+    color: #ffffff;
+    margin: 0;
+    letter-spacing: -0.015em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* "Enter your pin" Label Row */
+.pin-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 22px;
+    margin-bottom: 12px;
+}
+
+.pin-input-label {
+    font-size: 1.02rem;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.72);
+    letter-spacing: -0.01em;
+}
+
+.pin-loading-inline {
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255, 255, 255, 0.15);
+    border-top-color: #ffffff;
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+}
+
+/* 4 PIN Boxes Row */
+.pin-boxes-container {
+    display: flex;
+    gap: 12px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.pin-box-input {
+    flex: 1 1 0;
+    min-width: 0;
+    width: 0;
+    height: 64px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1.5px solid rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+    font-size: 1.85rem;
+    font-weight: 600;
+    text-align: center;
+    outline: none;
+    transition: all 0.18s ease;
+    box-sizing: border-box;
+    caret-color: #ffffff;
+    padding: 0;
+}
+
+.pin-box-input:focus {
+    border-color: #ffffff;
+    background: rgba(255, 255, 255, 0.08);
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.08);
+}
+
+.pin-box-input.filled {
+    border-color: rgba(255, 255, 255, 0.55);
+}
+
+.pin-box-input.error {
+    border-color: #ff5252;
+    background: rgba(255, 82, 82, 0.06);
+}
+
+.pin-boxes-container.shake {
+    animation: pinShake 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+@keyframes pinShake {
+    10%, 90% { transform: translate3d(-3px, 0, 0); }
+    20%, 80% { transform: translate3d(4px, 0, 0); }
+    30%, 50%, 70% { transform: translate3d(-6px, 0, 0); }
+    40%, 60% { transform: translate3d(6px, 0, 0); }
+}
+
+.pin-error-text {
+    font-size: 0.82rem;
+    color: #ff5252;
+    margin-top: 10px;
+    font-weight: 500;
+}

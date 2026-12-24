@@ -1,0 +1,155 @@
+.player-next-ep-card {
+    position: absolute;
+    right: 28px;
+    bottom: 32px;
+    z-index: 27;
+    width: 348px;
+    max-width: calc(100vw - 56px);
+    padding: 12px;
+    background: var(--color-bg-primary, #0f1016);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    box-shadow: 0 24px 58px rgba(0, 0, 0, 0.88), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    transition: bottom 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    animation: nextEpIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.player-next-ep-card.is-hud-up {
+    bottom: 112px;
+}
+
+@keyframes nextEpIn {
+    from {
+        opacity: 0;
+        transform: translateX(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.player-next-ep-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.player-next-ep-thumb {
+    width: 84px;
+    height: 48px;
+    border-radius: 8px;
+    overflow: hidden;
+    flex-shrink: 0;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.player-next-ep-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.player-next-ep-thumb-fallback {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.player-next-ep-meta {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.player-next-ep-eyebrow {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.68);
+    letter-spacing: 0.02em;
+}
+
+.player-next-ep-title {
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: #ffffff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.player-next-ep-dismiss {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: none;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.6);
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.player-next-ep-dismiss:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+}
+
+.player-next-ep-actions {
+    display: flex;
+    align-items: center;
+}
+
+.player-next-ep-play-btn {
+    position: relative;
+    width: 100%;
+    height: 38px;
+    border-radius: 9px;
+    border: none;
+    background: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    overflow: hidden;
+    transition: background-color 0.14s ease;
+}
+
+.player-next-ep-play-btn:hover {
+    background: rgba(255, 255, 255, 0.28);
+}
+
+.player-next-ep-play-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    background: rgba(255, 255, 255, 0.22);
+    transition: width 0.35s linear;
+    pointer-events: none;
+}
+
+.player-next-ep-play-icon,
+.player-next-ep-play-label {
+    position: relative;
+    z-index: 1;
+}

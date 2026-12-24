@@ -1,0 +1,306 @@
+/* ── Right-Edge Drawer ── */
+/* Swallows the closing click so it never reaches the player or any button */
+.player-drawer-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: 40;
+    background: transparent;
+}
+
+.player-drawer-panel {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    width: 22vw;
+    z-index: 41;
+    background: var(--color-bg-primary);
+    border-radius: 10px 0 0 10px;
+    transform: translateX(100%);
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    display: flex;
+    flex-direction: column;
+    overscroll-behavior: contain;
+}
+
+.player-drawer-panel.is-open {
+    transform: translateX(0);
+}
+
+.player-drawer-head {
+    min-height: 58px;
+    flex-shrink: 0;
+    padding: 18px 96px 14px 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.player-drawer-back-btn {
+    padding: 4px;
+    border-radius: 6px;
+    border: none;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.78);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: color 0.14s ease, transform 0.14s ease;
+}
+
+.player-drawer-back-btn:hover {
+    color: #ffffff;
+    transform: translateX(-1px);
+}
+
+.player-drawer-title {
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: #ffffff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.player-drawer-filter-row {
+    padding: 4px 14px 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.player-drawer-status-pill {
+    height: 40px;
+    padding: 0 12px;
+    border-radius: 9999px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.06);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.72);
+    white-space: nowrap;
+}
+
+.player-drawer-refresh-error {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.78rem;
+    color: rgba(255, 255, 255, 0.58);
+}
+
+.player-drawer-retry-btn {
+    padding: 2px 8px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+    font-size: 0.75rem;
+    cursor: pointer;
+}
+
+.player-drawer-retry-btn:hover {
+    background: rgba(255, 255, 255, 0.15);
+}
+
+.player-drawer-loader {
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255, 255, 255, 0.14);
+    border-top-color: #3b82f6;
+    border-radius: 50%;
+    animation: player-drawer-spin 0.8s linear infinite;
+    flex-shrink: 0;
+}
+
+.player-drawer-loader-lg {
+    width: 26px;
+    height: 26px;
+    border-width: 2.5px;
+}
+
+.player-drawer-filter-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+}
+
+.player-drawer-filter-btn {
+    width: 100%;
+    height: 40px;
+    padding: 0 14px;
+    border-radius: 9999px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.06);
+    color: #ffffff;
+    font-size: 0.88rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.player-drawer-filter-label {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.player-drawer-filter-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.player-drawer-filter-chevron {
+    color: rgba(255, 255, 255, 0.7);
+    transition: transform 0.18s ease;
+    flex-shrink: 0;
+}
+
+.player-drawer-filter-btn.is-open .player-drawer-filter-chevron {
+    transform: rotate(180deg);
+}
+
+.player-drawer-filter-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    z-index: 50;
+    padding: 6px;
+    border-radius: 12px;
+    background: rgba(22, 24, 30, 0.98);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+    max-height: 260px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.player-drawer-filter-option {
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.82);
+    font-size: 0.86rem;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: background 0.12s ease, color 0.12s ease;
+}
+
+.player-drawer-filter-option:hover,
+.player-drawer-filter-option.is-active {
+    background: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+}
+
+.player-drawer-filter-option.is-active {
+    font-weight: 500;
+}
+
+.player-drawer-filter-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #22c55e;
+    flex-shrink: 0;
+}
+
+@keyframes player-drawer-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.player-drawer-body {
+    padding: 10px 14px 20px 14px;
+    overflow-y: auto;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overscroll-behavior: contain;
+    transition: opacity 0.18s ease;
+}
+
+.player-drawer-body.is-locked {
+    pointer-events: none;
+}
+
+.player-drawer-body.is-refreshing {
+    opacity: 0.45;
+}
+
+.player-drawer-empty {
+    padding: 60px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    text-align: center;
+    color: rgba(255, 255, 255, 0.45);
+    font-size: 0.9rem;
+}
+
+.player-drawer-tab {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translate(0, -50%);
+    z-index: 42;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 54px;
+    height: 200px;
+    padding: 0;
+    background: var(--color-bg-primary);
+    border: none;
+    border-radius: 9999px 0 0 9999px;
+    color: rgba(255, 255, 255, 0.72);
+    cursor: pointer;
+    outline: none;
+    transition: opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.player-drawer-tab.is-open {
+    /* 2px overlap hides the seam where the tab meets the panel */
+    transform: translate(calc(-22vw + 2px), -50%);
+}
+
+/* Hides and slides out with the rest of the player controls */
+.player-overlay-container.user-inactive .player-drawer-tab:not(.is-open) {
+    opacity: 0;
+    transform: translate(100%, -50%);
+    pointer-events: none;
+    transition: opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.player-drawer-tab:hover {
+    color: #ffffff;
+}
+
+.player-drawer-tab svg {
+    transition: transform 0.2s ease;
+}
+
+.player-drawer-tab.is-open svg {
+    transform: rotate(180deg);
+}

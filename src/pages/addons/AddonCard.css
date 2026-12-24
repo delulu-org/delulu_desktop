@@ -1,0 +1,579 @@
+/* ── AddonCard.css ── */
+
+.addon-card {
+    background: transparent;
+    border: none;
+    border-radius: 12px;
+    padding: 14px 14px;
+    transition: background-color 0.15s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-sizing: border-box;
+}
+
+.addon-card:hover {
+    background-color: rgba(255, 255, 255, 0.025);
+}
+
+.addon-card.disabled-addon {
+    opacity: 0.6;
+}
+
+.addon-card.disabled-addon:hover {
+    opacity: 0.85;
+}
+
+/* ── Top Main Row ── */
+.addon-main-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.addon-info-group {
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
+    flex: 1;
+    min-width: 0;
+}
+
+/* ── Addon Logo (Bigger 64x64) ── */
+.addon-logo-box {
+    width: 64px;
+    height: 64px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    overflow: hidden;
+}
+
+.addon-logo-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* ── Addon Typography & Details ── */
+.addon-details {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex: 1;
+    min-width: 0;
+}
+
+.addon-title-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.addon-name {
+    font-size: 16px;
+    font-weight: 600;
+    color: #ffffff;
+    letter-spacing: -0.01em;
+}
+
+.addon-meta-separator {
+    color: rgba(255, 255, 255, 0.2);
+    font-size: 11px;
+    user-select: none;
+}
+
+.addon-meta-version {
+    font-size: 12.5px;
+    font-weight: 400;
+    color: #8c8c9e;
+}
+
+.addon-meta-type {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: #94a3b8;
+}
+
+.addon-meta-publisher {
+    font-size: 12.5px;
+    font-weight: 400;
+    color: #71717a;
+}
+
+.addon-update-tag {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: #c4b5fd;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: 2px;
+}
+
+.addon-desc {
+    font-size: 13.5px;
+    color: #8c8c9e;
+    line-height: 1.5;
+    margin: 3px 0 0 0;
+}
+
+/* ── Right Action Controls ── */
+.addon-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+    padding-top: 4px;
+}
+
+/* Share Button (Copy Manifest URL) */
+.addon-btn-share {
+    all: unset;
+    cursor: pointer;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #a1a1aa;
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 100ms ease;
+    user-select: none;
+}
+
+.addon-btn-share:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+}
+
+.addon-btn-share:active {
+    transform: scale(0.96);
+}
+
+/* Minimal Tone Install Button (No Harsh Solid White) */
+.addon-btn-install {
+    all: unset;
+    cursor: pointer;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #e4e4e7;
+    font-size: 12.5px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    padding: 0 14px;
+    height: 34px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    box-sizing: border-box;
+    transition:
+        background-color 140ms ease,
+        border-color 140ms ease,
+        color 140ms ease,
+        transform 100ms ease,
+        box-shadow 140ms ease;
+    user-select: none;
+}
+
+.addon-btn-install:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
+.addon-btn-install:active:not(:disabled) {
+    transform: scale(0.97);
+}
+
+.addon-btn-install:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/* Minimal Installed Badge (Monochromatic White) */
+.addon-installed-badge {
+    font-size: 12px;
+    font-weight: 500;
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    box-shadow: 0 0 14px rgba(255, 255, 255, 0.05);
+    padding: 0 12px;
+    height: 34px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    box-sizing: border-box;
+    user-select: none;
+    letter-spacing: -0.01em;
+}
+
+.addon-btn-update {
+    all: unset;
+    cursor: pointer;
+    background: rgba(124, 92, 252, 0.12);
+    border: 1px solid rgba(124, 92, 252, 0.28);
+    color: #d8b4fe;
+    font-size: 12.5px;
+    font-weight: 500;
+    padding: 0 14px;
+    height: 34px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    box-sizing: border-box;
+    transition: background-color 140ms ease, border-color 140ms ease;
+    user-select: none;
+}
+
+.addon-btn-update:hover:not(:disabled) {
+    background: rgba(124, 92, 252, 0.22);
+    border-color: rgba(124, 92, 252, 0.45);
+}
+
+.addon-btn-update:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.addon-btn-update:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* ── More Options (Borderless Ghost 3-Dot Kebab Menu) ── */
+.addon-more-menu-container {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.addon-btn-more {
+    all: unset;
+    cursor: pointer;
+    background: transparent;
+    border: none;
+    color: #71717a;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    transition: color 140ms ease, background-color 140ms ease, transform 100ms ease;
+    user-select: none;
+}
+
+.addon-btn-more:hover,
+.addon-btn-more.active {
+    background: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+}
+
+.addon-btn-more:active {
+    transform: scale(0.94);
+}
+
+/* ── Installed Controls Column (3-Dot on top, Toggle underneath) ── */
+.addon-installed-controls {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.addon-more-menu-dropdown {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    background: rgba(18, 18, 24, 0.95);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 10px;
+    padding: 5px;
+    min-width: 175px;
+    box-shadow:
+        0 12px 32px rgba(0, 0, 0, 0.6),
+        0 0 0 1px rgba(255, 255, 255, 0.05);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    z-index: 100;
+    animation: menuFadeIn 0.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes menuFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-4px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.addon-menu-item {
+    all: unset;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.85);
+    transition: background-color 120ms ease, color 120ms ease;
+    box-sizing: border-box;
+    white-space: nowrap;
+    user-select: none;
+}
+
+.addon-menu-item:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+}
+
+.addon-menu-item.update {
+    color: #c4b5fd;
+}
+
+.addon-menu-item.update:hover:not(:disabled) {
+    background: rgba(124, 92, 252, 0.15);
+    color: #e9d5ff;
+}
+
+.addon-menu-item.update:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.addon-menu-item.danger {
+    color: #f87171;
+}
+
+.addon-menu-item.danger:hover {
+    background: rgba(239, 68, 68, 0.12);
+    color: #fca5a5;
+}
+
+.addon-menu-separator {
+    height: 1px;
+    background: rgba(255, 255, 255, 0.07);
+    margin: 3px 0;
+}
+
+.addon-btn-uninstall {
+    all: unset;
+    cursor: pointer;
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #71717a;
+    transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.addon-btn-uninstall:hover:not(:disabled) {
+    color: #ef4444;
+    background: rgba(239, 68, 68, 0.12);
+}
+
+.addon-btn-uninstall:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+/* ── API Key Inset Section (Containerless) ── */
+.addon-api-key-section {
+    background: transparent;
+    border: none;
+    padding: 4px 0 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.addon-api-key-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.addon-api-key-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #d4d4d8;
+}
+
+.addon-status-pill {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.addon-status-pill.authorized {
+    color: rgba(255, 255, 255, 0.8);
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.addon-status-pill.key-needed {
+    color: rgba(255, 255, 255, 0.6);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.addon-btn-get-key {
+    all: unset;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.55);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: color 0.15s ease;
+}
+
+.addon-btn-get-key:hover {
+    color: #ffffff;
+}
+
+/* ── API Key Form Row ── */
+.addon-api-key-form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.addon-api-key-input {
+    flex: 1;
+    min-width: 0;
+    background: rgba(0, 0, 0, 0.28);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 8px;
+    color: #ffffff;
+    font-size: 13px;
+    font-family: inherit;
+    padding: 7px 12px;
+    outline: none;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.addon-api-key-input:focus {
+    border-color: rgba(255, 255, 255, 0.24);
+    background: rgba(0, 0, 0, 0.42);
+}
+
+.addon-api-key-input::placeholder {
+    color: #52525b;
+}
+
+.addon-btn-key-save {
+    all: unset;
+    cursor: pointer;
+    background: rgba(255, 255, 255, 0.09);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #f4f4f6;
+    font-size: 12.5px;
+    font-weight: 500;
+    padding: 7px 14px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+    white-space: nowrap;
+}
+
+.addon-btn-key-save:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+.addon-btn-key-save:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.addon-btn-key-delete {
+    all: unset;
+    cursor: pointer;
+    color: #71717a;
+    padding: 7px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 500;
+    transition: color 0.15s ease, background-color 0.15s ease;
+    white-space: nowrap;
+}
+
+.addon-btn-key-delete:hover:not(:disabled) {
+    color: #ef4444;
+    background: rgba(239, 68, 68, 0.1);
+}
+
+/* ── Feedback Message ── */
+.addon-feedback-msg {
+    font-size: 12px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 2px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: none;
+    width: fit-content;
+    letter-spacing: -0.01em;
+}
+
+.addon-feedback-msg.feedback-success {
+    color: rgba(255, 255, 255, 0.85);
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.addon-feedback-msg.feedback-error {
+    color: rgba(248, 113, 113, 0.9);
+    background: rgba(239, 68, 68, 0.08);
+}
+
+.spin-animation {
+    animation: spin 1s linear infinite;
+}

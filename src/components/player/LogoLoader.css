@@ -1,0 +1,98 @@
+/* ============================================================================
+   Delulu Desktop - LogoLoader Component Styles
+   Pure Liquid-Wave Logo Fill Strictly Confined to the Logo Outline
+   ============================================================================ */
+
+.logo-loader-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+    -webkit-user-select: none;
+    pointer-events: none;
+    animation: logoLoaderFadeIn 0.25s ease-out;
+    transition: opacity 0.35s ease-out, transform 0.35s ease-out;
+}
+
+@keyframes logoLoaderFadeIn {
+    from {
+        opacity: 0;
+        transform: scale(0.96);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.logo-loader-container.is-complete {
+    opacity: 0;
+    transform: scale(1.02);
+}
+
+.logo-loader-wrap {
+    position: relative;
+    width: clamp(240px, 36vw, 420px);
+    height: clamp(100px, 16vw, 160px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.logo-loader-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
+}
+
+/* Base layer: 50% transparent logo silhouette */
+.logo-layer-base {
+    opacity: 0.45;
+}
+
+/* Filled layer: 100% full opacity */
+/* Strictly NO drop-shadow so zero pixels bleed outside the logo outline */
+.logo-layer-filled {
+    opacity: 1;
+}
+
+/* Fallback Typography (when title has no logo PNG) */
+.logo-text-base {
+    opacity: 0.45;
+    fill: #ffffff;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.logo-text-filled {
+    opacity: 1;
+    fill: #ffffff;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+/* Typography-only status display beneath the logo (zero container, pure white text) */
+.logo-loader-status {
+    margin-top: 14px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+}
+
+.logo-loader-status-text {
+    font-size: 0.92rem;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.9);
+    letter-spacing: 0.015em;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.7);
+}

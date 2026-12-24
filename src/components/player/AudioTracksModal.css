@@ -1,0 +1,262 @@
+/* ============================================================================
+   Delulu Desktop - Audio Tracks Modal Component Styles
+   Matching D:\Frame\Frame architecture and Audio Device design system (width: 360px)
+   ============================================================================ */
+
+.frame-audio-tracks-panel {
+    position: absolute;
+    bottom: 84px;
+    right: 24px;
+    width: 360px;
+    max-width: calc(100vw - 48px);
+    background: var(--color-bg-primary, #0f1016);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 24px 58px rgba(0, 0, 0, 0.88), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+    border-radius: 19px;
+    overflow: hidden;
+    z-index: 50;
+    will-change: transform, opacity;
+    font-family: inherit;
+}
+
+.frame-audio-tracks-close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    background: transparent;
+    border: none;
+    color: rgba(255, 255, 255, 0.45);
+    cursor: pointer;
+    padding: 5px;
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s ease, color 0.15s ease;
+    z-index: 10;
+}
+
+.frame-audio-tracks-close:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+}
+
+.frame-audio-tracks-column {
+    display: flex;
+    flex-direction: column;
+    width: 360px;
+    max-width: 100%;
+    padding: 19px 0 12px;
+}
+
+.frame-audio-tracks-title {
+    font-size: 15.5px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.92);
+    padding: 0 19px 14px;
+    margin: 0;
+    letter-spacing: -0.01em;
+}
+
+.frame-audio-tracks-scroll {
+    flex: 1;
+    overflow-y: auto;
+    max-height: 312px;
+    padding: 2px 10px 0;
+    scrollbar-width: none;
+    overscroll-behavior: contain;
+}
+
+.frame-audio-tracks-scroll::-webkit-scrollbar {
+    display: none;
+}
+
+.frame-audio-track-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 10px 14px;
+    background: rgba(255, 255, 255, 0.03);
+    border: none;
+    border-radius: 12px;
+    color: rgba(255, 255, 255, 0.75);
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.15s ease, color 0.15s ease;
+    margin-bottom: 7px;
+    font-family: inherit;
+    position: relative;
+    overflow: hidden;
+}
+
+.frame-audio-track-btn:last-child {
+    margin-bottom: 0;
+}
+
+.frame-audio-track-btn:hover {
+    background: rgba(255, 255, 255, 0.07);
+    color: #ffffff;
+}
+
+.frame-audio-track-btn.is-active {
+    background: rgba(255, 255, 255, 0.06);
+    color: #ffffff;
+}
+
+.delulu-audio-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    align-items: flex-start;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+}
+
+/* Track Name & Hover Auto-Marquee */
+.delulu-marquee-text-wrap {
+    width: 100%;
+    max-width: 100%;
+    overflow: hidden;
+    position: relative;
+    user-select: none;
+}
+
+.delulu-marquee-text-content {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.95);
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: block;
+    max-width: 100%;
+    will-change: transform;
+    transition: color 0.15s ease;
+}
+
+.frame-audio-track-btn:hover .delulu-marquee-text-wrap.is-overflowing .delulu-marquee-text-content {
+    text-overflow: clip;
+    overflow: visible;
+    display: inline-block;
+    width: max-content;
+    max-width: none;
+    animation: audio-name-marquee var(--marquee-dur, 4.5s) ease-in-out infinite;
+}
+
+@keyframes audio-name-marquee {
+    0% {
+        transform: translateX(0);
+    }
+    45%, 55% {
+        transform: translateX(calc(-1 * var(--marquee-dist, 0px)));
+    }
+    100% {
+        transform: translateX(0);
+    }
+}
+
+/* Specs Single-Line Marquee */
+.delulu-specs-marquee-container {
+    position: relative;
+    width: 100%;
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+.delulu-specs-marquee-container.is-overflowing {
+    mask-image: linear-gradient(to right, black 0%, black 82%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, black 0%, black 82%, transparent 100%);
+}
+
+.frame-audio-track-btn:hover .delulu-specs-marquee-container.is-overflowing,
+.frame-audio-track-btn.is-active .delulu-specs-marquee-container.is-overflowing {
+    mask-image: linear-gradient(to right, transparent 0%, black 7%, black 93%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, black 7%, black 93%, transparent 100%);
+}
+
+.delulu-marquee-track {
+    display: inline-flex;
+    align-items: center;
+    width: max-content;
+    white-space: nowrap;
+    will-change: transform;
+}
+
+.frame-audio-track-btn:hover .delulu-marquee-track.can-scroll,
+.frame-audio-track-btn.is-active .delulu-marquee-track.can-scroll {
+    animation: specs-marquee-scroll 6.5s linear infinite;
+}
+
+@keyframes specs-marquee-scroll {
+    0% {
+        transform: translateX(0);
+    }
+    100% {
+        transform: translateX(-50%);
+    }
+}
+
+.delulu-marquee-group {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+.delulu-marquee-gap {
+    display: inline-block;
+    width: 22px;
+    flex-shrink: 0;
+}
+
+.delulu-audio-spec-text {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.035em;
+    color: rgba(255, 255, 255, 0.5);
+    line-height: 1;
+    text-transform: uppercase;
+}
+
+.frame-audio-track-btn:hover .delulu-audio-spec-text {
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.frame-audio-track-btn.is-active .delulu-audio-spec-text {
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.delulu-audio-sep {
+    display: inline-block;
+    width: 1px;
+    height: 8px;
+    background: rgba(255, 255, 255, 0.16);
+    margin: 0 5.5px;
+    flex-shrink: 0;
+}
+
+.frame-audio-track-btn.is-active .delulu-audio-sep {
+    background: rgba(255, 255, 255, 0.28);
+}
+
+.delulu-audio-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #22c55e;
+    flex-shrink: 0;
+    margin-left: 10px;
+}
+
+.frame-audio-empty {
+    padding: 24px 19px;
+    color: rgba(255, 255, 255, 0.4);
+    font-size: 13.5px;
+    text-align: center;
+}

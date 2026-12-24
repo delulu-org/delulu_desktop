@@ -1,0 +1,111 @@
+/* ============================================================================
+   Delulu Desktop - Stream Item Component
+   Standardized minimal stream card matching audio device surface design
+   ============================================================================ */
+
+.source-item-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: rgba(255, 255, 255, 0.04);
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+    text-align: left;
+    user-select: none;
+    content-visibility: auto;
+    contain-intrinsic-size: auto 92px;
+}
+
+.source-item-card:hover {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.source-item-card.is-selected {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.source-item-left {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+    min-width: 0;
+    padding-right: 14px;
+}
+
+.source-badges-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.badge-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.7rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    color: rgba(255, 255, 255, 0.72);
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 2px 6px;
+    border-radius: 4px;
+}
+
+.badge-meta.badge-failed {
+    color: rgba(255, 255, 255, 0.42);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    letter-spacing: 0.03em;
+    font-weight: 500;
+}
+
+.source-item-card.is-failed {
+    opacity: 0.55;
+}
+
+.source-item-title {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #ffffff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    letter-spacing: -0.01em;
+}
+
+.source-item-desc {
+    font-size: 0.76rem;
+    color: rgba(255, 255, 255, 0.6);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.source-item-right {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.source-play-icon {
+    width: 24px;
+    height: 24px;
+    background: transparent;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255, 255, 255, 0.35);
+    transition: color 0.15s ease;
+}
+
+.source-item-card:hover .source-play-icon {
+    color: rgba(255, 255, 255, 0.85);
+}

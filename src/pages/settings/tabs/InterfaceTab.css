@@ -1,0 +1,194 @@
+/* ============================================
+   Interface Tab - Navigation Alignment & Controls
+   ============================================ */
+
+.interface-tab-content {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    margin-top: 10px;
+}
+
+.interface-section-title {
+    font-size: 26px;
+    font-weight: 600;
+    color: #ffffff;
+    letter-spacing: -0.02em;
+    margin-bottom: 24px;
+}
+
+.interface-settings-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.interface-setting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 0;
+    user-select: none;
+}
+
+.interface-setting-label {
+    font-size: 15px;
+    font-weight: 400;
+    color: #dedee8;
+    letter-spacing: -0.01em;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+}
+
+/* Navigation Alignment Pill Selector */
+.interface-pill-selector {
+    display: inline-flex;
+    align-items: center;
+    background-color: #12121e;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 9999px;
+    padding: 3px;
+    gap: 2px;
+}
+
+.interface-pill-btn {
+    all: unset;
+    padding: 6px 16px;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: #75758c;
+    border-radius: 9999px;
+    cursor: pointer;
+    transition: color 130ms ease, background-color 130ms ease;
+    white-space: nowrap;
+}
+
+.interface-pill-btn:hover {
+    color: #d2d2dc;
+}
+
+/* Active Pill (Solid White with Black text) */
+.interface-pill-btn.active {
+    color: #000000;
+    background-color: #ffffff;
+    font-weight: 600;
+}
+
+/* Sub-row for Color Picker */
+.interface-setting-row-sub {
+    padding-top: 4px;
+    padding-bottom: 12px;
+}
+
+/* Color Preview Pill Button matching Screenshot 2 */
+.interface-color-pill-btn {
+    display: inline-block;
+    border: none;
+    outline: none;
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+    width: 140px;
+    height: 32px;
+    border-radius: 9999px;
+    /* Static border and shadow — no geometric layout shifts */
+    border: 1.5px solid rgba(255, 255, 255, 0.4);
+    cursor: pointer;
+    /* Only animate paint properties (never transform/geometry) to prevent text shimmering and content shift */
+    transition: border-color 140ms ease, filter 140ms ease, box-shadow 140ms ease;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+.interface-color-pill-btn:hover {
+    border-color: rgba(255, 255, 255, 0.95);
+    filter: brightness(1.12);
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25), 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+
+@keyframes slideDownFade {
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* 'both' = fill-mode applies before AND after, but the layer is
+   released by the browser once the animation settles — unlike
+   'forwards' which keeps the composited layer promoted permanently */
+.anim-slide-down {
+    animation: slideDownFade 180ms ease both;
+}
+
+/* Clean Interface Zoom Stepper - Scaled to match .interface-pill-selector */
+.interface-stepper {
+    display: inline-flex;
+    align-items: center;
+    background-color: #12121e;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 9999px;
+    padding: 3px;
+    gap: 4px;
+    user-select: none;
+    box-sizing: border-box;
+    height: 38px;
+}
+
+.interface-stepper-btn {
+    all: unset;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    color: #a0a0b2;
+    cursor: pointer;
+    box-sizing: border-box;
+    transition: background-color 140ms ease, color 140ms ease, transform 100ms ease;
+}
+
+.interface-stepper-btn:hover:not(:disabled) {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+}
+
+.interface-stepper-btn:active:not(:disabled) {
+    transform: scale(0.92);
+}
+
+.interface-stepper-btn:disabled {
+    opacity: 0.28;
+    cursor: not-allowed;
+}
+
+.interface-stepper-display {
+    all: unset;
+    min-width: 76px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 14.5px;
+    font-weight: 600;
+    color: #ffffff;
+    padding: 0 10px;
+    cursor: pointer;
+    box-sizing: border-box;
+    border-radius: 9999px;
+    font-variant-numeric: tabular-nums;
+    transition: color 130ms ease, background-color 130ms ease;
+}
+
+.interface-stepper-display:hover {
+    color: #5294e2;
+    background-color: rgba(255, 255, 255, 0.05);
+}
+

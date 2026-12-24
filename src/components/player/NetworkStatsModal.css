@@ -1,0 +1,90 @@
+/* ── Network & Stream Stats Modal (Minimalist Solid Design - Scaled +20%) ── */
+.network-stats-panel {
+    position: absolute;
+    bottom: 84px;
+    right: 24px;
+    width: 468px;
+    max-width: calc(100vw - 48px);
+    background: var(--color-bg-primary);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 24px 58px rgba(0, 0, 0, 0.88), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
+    border-radius: 19px;
+    overflow: hidden;
+    z-index: 50;
+    will-change: transform, opacity;
+}
+
+.network-stats-close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    background: transparent;
+    border: none;
+    color: rgba(255, 255, 255, 0.45);
+    cursor: pointer;
+    padding: 5px;
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s ease, color 0.15s ease;
+    z-index: 10;
+}
+
+.network-stats-close:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+}
+
+.network-stats-content {
+    display: flex;
+    flex-direction: column;
+    padding: 19px 24px 22px;
+}
+
+.network-stats-title {
+    font-size: 15.5px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.92);
+    margin: 0 0 17px 0;
+    letter-spacing: -0.01em;
+}
+
+.network-stats-grid {
+    display: grid;
+    grid-template-columns: 58px 104px 94px 88px;
+    gap: 14px;
+    background: rgba(255, 255, 255, 0.02);
+    padding: 14px 17px;
+    border-radius: 12px;
+}
+
+.network-stat-col {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.network-stat-label {
+    font-size: 14px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.48);
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.network-stat-val {
+    font-size: 17px;
+    font-weight: 600;
+    color: #ffffff;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
+    overflow: hidden;
+    text-overflow: ellipsis;
+}

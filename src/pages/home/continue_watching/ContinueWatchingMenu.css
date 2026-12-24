@@ -1,0 +1,45 @@
+.cw-context-menu {
+    position: fixed;
+    min-width: 180px;
+    padding: 6px;
+    border-radius: 12px;
+    background: rgba(18, 20, 26, 0.96);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    z-index: 9999;
+}
+
+.cw-menu-item {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.86);
+    font-size: 0.82rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.cw-menu-item:hover {
+    background: rgba(255, 255, 255, 0.09);
+    color: #ffffff;
+}
+
+.cw-menu-item .is-active {
+    color: #22c55e;
+}
+
+.cw-menu-item.is-danger:hover {
+    color: #f87171;
+}

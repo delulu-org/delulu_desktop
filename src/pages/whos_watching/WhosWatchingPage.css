@@ -1,0 +1,664 @@
+/* Who's Watching Full-Screen Gate */
+.whos-watching-viewport {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 999999;
+    background: #0a0a10;
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 64px 0 44px 0;
+    user-select: none;
+    overflow: hidden;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    animation: viewportFadeIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes viewportFadeIn {
+    from {
+        opacity: 0;
+        transform: scale(0.99);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* Remove separator border on window controls inside Who's Watching navbar */
+.whos-watching-viewport .navbar-window-controls {
+    border-left: none !important;
+    padding-left: 0 !important;
+    margin-left: 0 !important;
+}
+
+/* Center Content */
+.whos-watching-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 1280px;
+    width: 100%;
+    margin: auto 0;
+    padding: 0 24px;
+}
+
+.whos-watching-heading-group {
+    text-align: center;
+    margin-bottom: 48px;
+}
+
+.whos-watching-title {
+    font-size: 2.85rem;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    color: #ffffff;
+    margin: 0;
+}
+
+/* Profiles Grid - Single Horizontal Row (No Line Break) */
+.whos-watching-grid {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    justify-content: center;
+    gap: clamp(16px, 2.5vw, 40px);
+    width: 100%;
+    max-width: 100%;
+}
+
+/* Profile Tile */
+.profile-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    outline: none;
+    position: relative;
+    padding: 0;
+}
+
+.profile-avatar-box {
+    position: relative;
+    width: 168px;
+    height: 168px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+}
+
+.profile-blobatar {
+    width: 168px !important;
+    height: 168px !important;
+    display: block;
+    user-select: none;
+    pointer-events: none;
+}
+
+.profile-card:hover .profile-name {
+    color: #ffffff;
+}
+
+/* Manage Mode Overlay */
+.manage-overlay-badge {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    transition: background 0.18s ease;
+    z-index: 4;
+}
+
+.profile-card:hover .manage-overlay-badge {
+    background: rgba(0, 0, 0, 0.35);
+}
+
+/* Profile Name */
+.profile-name {
+    margin-top: 14px;
+    font-size: 1.1rem;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.7);
+    letter-spacing: -0.01em;
+    transition: color 0.18s ease;
+    text-align: center;
+    max-width: 168px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Add Profile Card */
+.add-profile-container {
+    width: 168px;
+    height: 168px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.add-profile-box {
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px dashed rgba(255, 255, 255, 0.24);
+    background: rgba(255, 255, 255, 0.02);
+    color: rgba(255, 255, 255, 0.5);
+    transition: border-color 0.18s ease, color 0.18s ease, background 0.18s ease;
+}
+
+.profile-card:hover .add-profile-box {
+    border-color: rgba(255, 255, 255, 0.85);
+    border-style: solid;
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+/* Bottom Action Bar */
+.whos-watching-footer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+}
+
+.manage-profiles-btn {
+    background: transparent;
+    color: rgba(255, 255, 255, 0.55);
+    border: 1.5px solid rgba(255, 255, 255, 0.18);
+    border-radius: 10px;
+    padding: 10px 24px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    outline: none;
+}
+
+.manage-profiles-btn:hover {
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.6);
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.manage-profiles-btn.active {
+    background: #ffffff;
+    color: #0a0a10;
+    border-color: #ffffff;
+    font-weight: 600;
+}
+
+.manage-profiles-btn.active:hover {
+    background: rgba(255, 255, 255, 0.9);
+}
+
+/* Elongated Add Profile Modal */
+.add-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: calc(var(--z-titlebar, 1000) - 10);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.82);
+    backdrop-filter: blur(24px);
+    padding: 24px;
+}
+
+.add-modal-card {
+    width: 100%;
+    max-width: 276px;
+    padding: 34px 32px 30px;
+    background: #12131b;
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    border-radius: 24px;
+    box-shadow: 0 32px 80px rgba(0, 0, 0, 0.85);
+    display: flex;
+    flex-direction: column;
+    animation: modalPopIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes modalPopIn {
+    from {
+        opacity: 0;
+        transform: scale(0.95) translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+.add-modal-header {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 2px;
+}
+
+.add-modal-title {
+    font-size: 1.35rem;
+    font-weight: 600;
+    color: #ffffff;
+    margin: 0;
+    text-align: center;
+}
+
+.add-modal-form {
+    display: flex;
+    flex-direction: column;
+}
+
+/* Avatar Preview Circle with ? Placeholder & Live Blobatar */
+.create-avatar-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 18px 0 20px 0;
+    gap: 10px;
+}
+
+.create-avatar-circle {
+    width: 108px;
+    height: 108px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.03);
+    border: 2px dashed rgba(255, 255, 255, 0.22);
+    position: relative;
+    overflow: hidden;
+    transition: all 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.create-avatar-circle.has-avatar {
+    background: #171825;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+}
+
+.create-avatar-placeholder {
+    font-size: 2.8rem;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.32);
+    line-height: 1;
+    user-select: none;
+}
+
+.create-blobatar-preview {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.randomize-avatar-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: rgba(255, 255, 255, 0.7);
+    padding: 4px 12px;
+    border-radius: 16px;
+    font-size: 0.76rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.18s ease;
+}
+
+.randomize-avatar-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+.add-modal-input {
+    width: 100%;
+    height: 48px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1.5px solid rgba(255, 255, 255, 0.13);
+    border-radius: 12px;
+    padding: 0 16px;
+    color: #ffffff;
+    font-size: 0.95rem;
+    outline: none;
+    margin-bottom: 20px;
+    transition: border-color 0.18s ease, background 0.18s ease;
+}
+
+.add-modal-input:focus {
+    border-color: rgba(255, 255, 255, 0.65);
+    background: rgba(255, 255, 255, 0.07);
+}
+
+/* PIN Setup Toggle & Form */
+.set-pin-toggle-btn {
+    width: 100%;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1.5px dashed rgba(255, 255, 255, 0.18);
+    color: rgba(255, 255, 255, 0.75);
+    font-size: 0.88rem;
+    font-weight: 500;
+    cursor: pointer;
+    margin-bottom: 24px;
+    transition: all 0.18s ease;
+}
+
+.set-pin-toggle-btn:hover {
+    background: rgba(255, 255, 255, 0.07);
+    border-color: rgba(255, 255, 255, 0.45);
+    color: #ffffff;
+}
+
+/* Uncontainerized PIN setup */
+.pin-setup-section {
+    margin-bottom: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.pin-setup-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.pin-setup-label {
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.8);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.pin-remove-btn {
+    background: none;
+    border: none;
+    font-size: 0.76rem;
+    color: rgba(255, 255, 255, 0.45);
+    cursor: pointer;
+    text-decoration: underline;
+    padding: 0;
+}
+
+.pin-remove-btn:hover {
+    color: #ff5555;
+}
+
+.pin-setup-inputs {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+}
+
+.pin-setup-digit {
+    width: 48px;
+    height: 52px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1.5px solid rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+    font-size: 1.4rem;
+    font-weight: 600;
+    text-align: center;
+    outline: none;
+    transition: all 0.18s ease;
+}
+
+.pin-setup-digit:focus {
+    border-color: #ffffff;
+    background: rgba(255, 255, 255, 0.1);
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.08);
+}
+
+.pin-setup-digit.filled {
+    border-color: rgba(255, 255, 255, 0.55);
+}
+
+.pin-setup-hint {
+    font-size: 0.75rem;
+    color: #ff7b72;
+    text-align: center;
+    margin-top: -4px;
+}
+
+/* Modal Actions */
+.add-modal-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+    margin-top: 4px;
+}
+
+.btn-secondary {
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: rgba(255, 255, 255, 0.7);
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.18s ease;
+}
+
+.btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.06);
+    color: #ffffff;
+}
+
+.btn-primary {
+    background: #ffffff;
+    border: none;
+    color: #0a0a10;
+    padding: 10px 22px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s ease;
+}
+
+.btn-primary:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.9);
+    transform: translateY(-1px);
+}
+
+.btn-primary:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    transform: none !important;
+}
+
+/* Edit Profile Modal Actions */
+.edit-modal-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 4px;
+    gap: 12px;
+}
+
+.edit-modal-right-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.btn-delete-profile {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: transparent;
+    border: 1px solid rgba(239, 68, 68, 0.28);
+    color: rgba(239, 68, 68, 0.85);
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 0.86rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.18s ease;
+}
+
+.btn-delete-profile:hover:not(:disabled) {
+    background: rgba(239, 68, 68, 0.12);
+    border-color: rgba(239, 68, 68, 0.6);
+    color: #ff5555;
+}
+
+.btn-delete-profile.confirming {
+    background: #dc2626;
+    border-color: #dc2626;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.btn-delete-profile:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+    border-color: rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.35);
+}
+
+
+
+/* ── Create Profile Modal Glassmorphism & Hierarchy Polish ── */
+.add-modal-overlay {
+    background: rgba(5, 6, 10, 0.65);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+.add-modal-card {
+    background: rgba(28, 28, 30, 0.78);
+    backdrop-filter: blur(24px) saturate(1.25);
+    -webkit-backdrop-filter: blur(24px) saturate(1.25);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 22px;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.07),
+        0 24px 64px rgba(0, 0, 0, 0.6);
+}
+
+.create-avatar-circle {
+    border: 1.5px dashed rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.04);
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.create-avatar-circle.has-avatar {
+    border-style: solid;
+    border-color: rgba(255, 255, 255, 0.22);
+}
+
+.create-avatar-placeholder {
+    color: rgba(255, 255, 255, 0.42);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.create-avatar-hint {
+    font-size: 0.78rem;
+    color: rgba(255, 255, 255, 0.5);
+    text-align: center;
+}
+
+.add-modal-input {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    transition: border-color 0.16s ease, background 0.16s ease;
+}
+
+.add-modal-input:focus {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.35);
+    outline: none;
+}
+
+.set-pin-toggle-btn {
+    border-radius: 12px;
+    border: 1px dashed rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.03);
+    color: rgba(255, 255, 255, 0.78);
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.set-pin-toggle-btn:hover {
+    background: rgba(255, 255, 255, 0.07);
+    border-color: rgba(255, 255, 255, 0.28);
+    color: #ffffff;
+}
+
+.add-modal-actions .btn-secondary {
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.add-modal-actions .btn-primary {
+    border-radius: 10px;
+    background: #ffffff;
+    color: #0b0d12;
+    font-weight: 600;
+}
+
+.add-modal-actions .btn-primary:disabled {
+    background: rgba(255, 255, 255, 0.18);
+    color: rgba(255, 255, 255, 0.45);
+}
+
+.switch-account-corner-btn {
+    position: fixed;
+    right: 28px;
+    bottom: 24px;
+    z-index: 20;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.03);
+    color: rgba(255, 255, 255, 0.56);
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    cursor: pointer;
+    transition: color 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.switch-account-corner-btn:hover {
+    color: rgba(255, 255, 255, 0.92);
+    background: rgba(255, 255, 255, 0.07);
+    border-color: rgba(255, 255, 255, 0.18);
+}

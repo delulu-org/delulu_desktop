@@ -1,0 +1,175 @@
+/* ── EpisodeSection.css ──
+   Container for Season dropdown and list of episodes
+   ───────────────────────────────────────────────────────────────────────────── */
+
+.season-episode-selector {
+    margin-top: 48px;
+    padding-top: 32px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.season-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+}
+
+.season-header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.season-header-left .season-dropdown-container,
+.season-header-row .season-dropdown-container {
+    margin-bottom: 0;
+}
+
+.season-mark-watched-btn {
+    all: unset;
+    box-sizing: border-box;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    background: rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    color: rgba(255, 255, 255, 0.45);
+    cursor: pointer;
+    user-select: none;
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease,
+        transform 0.15s ease,
+        box-shadow 0.2s ease;
+}
+
+.season-mark-watched-btn:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.2);
+    color: #ffffff;
+    transform: translateY(-1px);
+}
+
+.season-mark-watched-btn:active {
+    transform: scale(0.96) translateY(0);
+}
+
+/* Partially Watched (dot indicator) */
+.season-mark-watched-btn.is-partial {
+    color: rgba(255, 255, 255, 0.75);
+    border-color: rgba(255, 255, 255, 0.16);
+}
+
+.season-mark-watched-btn.is-partial::after {
+    content: '';
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #ffffff;
+    opacity: 0.85;
+    box-shadow: 0 0 6px rgba(255, 255, 255, 0.6);
+}
+
+/* Fully Watched (monochromatic white) */
+.season-mark-watched-btn.is-watched {
+    background: rgba(255, 255, 255, 0.16);
+    border-color: rgba(255, 255, 255, 0.35);
+    color: #ffffff;
+    box-shadow: 0 0 16px rgba(255, 255, 255, 0.08);
+}
+
+.season-mark-watched-btn.is-watched:hover {
+    background: rgba(255, 255, 255, 0.22);
+    border-color: rgba(255, 255, 255, 0.45);
+    color: #ffffff;
+    box-shadow: 0 0 20px rgba(255, 255, 255, 0.12);
+}
+
+.episodes-list {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* Loading / Error / Empty States */
+.episodes-loading,
+.episodes-error,
+.episodes-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 60px 24px;
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 0.9rem;
+}
+
+.episodes-spinner {
+    width: 28px;
+    height: 28px;
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    border-top-color: #e50914;
+    border-radius: 50%;
+    animation: spinEpisodes 0.8s linear infinite;
+}
+
+@keyframes spinEpisodes {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.episodes-error button {
+    padding: 8px 16px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    color: #fff;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.episodes-empty {
+    flex-direction: column;
+    text-align: center;
+}
+
+.episodes-clear-search-btn {
+    all: unset;
+    margin-top: 8px;
+    padding: 8px 18px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 8px;
+    color: #ffffff;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.episodes-clear-search-btn:hover {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.22);
+}
+
+.episodes-error button:hover {
+    background: rgba(255, 255, 255, 0.15);
+    will-change: background-color;
+}

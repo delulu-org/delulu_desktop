@@ -1,0 +1,553 @@
+/* LoginPage.css — Midnight Authentication Theme */
+.login-viewport {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: #0a0a10;
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    user-select: none;
+    z-index: 99999;
+}
+
+/* Remove separator border on window controls inside Login viewport */
+.login-viewport .navbar-window-controls {
+    border-left: none !important;
+    padding-left: 0 !important;
+    margin-left: 0 !important;
+}
+
+/* Hide native Edge/WebView2 password reveal and clear icons */
+input::-ms-reveal,
+input::-ms-clear,
+.login-input::-ms-reveal,
+.login-input::-ms-clear {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+    pointer-events: none !important;
+}
+
+.login-main {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    position: relative;
+    overflow-y: auto;
+}
+
+.login-form-container {
+    width: 100%;
+    max-width: 276px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    animation: loginFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes loginFadeIn {
+    from {
+        opacity: 0;
+        transform: scale(0.97) translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+/* Header */
+.login-header {
+    text-align: center;
+    margin-bottom: 28px;
+}
+
+.login-title {
+    font-size: 2.6rem;
+    font-weight: 600;
+    color: #ffffff;
+    letter-spacing: -0.025em;
+    margin: 0 0 6px 0;
+    line-height: 1.15;
+}
+
+.login-subtitle {
+    font-size: 1.02rem;
+    color: rgba(255, 255, 255, 0.55);
+    margin: 0;
+    letter-spacing: -0.01em;
+}
+
+/* Form Fields */
+.login-form {
+    display: flex;
+    flex-direction: column;
+}
+
+.login-input-group {
+    margin-bottom: 14px;
+    position: relative;
+}
+
+.login-input {
+    width: 100%;
+    height: 52px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1.5px solid rgba(255, 255, 255, 0.12);
+    border-radius: 14px;
+    padding: 0 18px;
+    color: #ffffff;
+    font-size: 0.95rem;
+    outline: none;
+    transition: all 0.18s ease;
+    box-sizing: border-box;
+}
+
+.login-input::placeholder {
+    color: rgba(255, 255, 255, 0.35);
+}
+
+.login-input:focus {
+    border-color: rgba(255, 255, 255, 0.5);
+    background: rgba(255, 255, 255, 0.07);
+}
+
+.login-password-wrapper,
+.login-password-group {
+    position: relative;
+    width: 100%;
+}
+
+.login-input.password-input,
+.login-password-group .login-input,
+.login-password-wrapper .login-input {
+    padding-right: 48px;
+}
+
+.password-toggle-btn,
+.toggle-password-btn {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent !important;
+    background-color: transparent !important;
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    color: rgba(255, 255, 255, 0.45) !important;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0 !important;
+    border-radius: 8px;
+    transition: all 0.18s ease;
+    z-index: 5;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.password-toggle-btn:hover,
+.toggle-password-btn:hover {
+    color: #ffffff !important;
+    background: rgba(255, 255, 255, 0.08) !important;
+}
+
+.password-toggle-btn svg,
+.toggle-password-btn svg {
+    display: block;
+    pointer-events: none;
+    width: 17px;
+    height: 17px;
+}
+
+/* Forgot Password */
+.login-forgot-wrapper {
+    text-align: right;
+    margin-top: -2px;
+    margin-bottom: 20px;
+}
+
+.login-forgot-link {
+    color: rgba(255, 255, 255, 0.65);
+    font-size: 0.88rem;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+    transition: color 0.18s ease;
+}
+
+.login-forgot-link:hover {
+    color: #ffffff;
+    text-decoration: underline;
+}
+
+/* Submit Button */
+.login-submit-btn {
+    width: 100%;
+    height: 50px;
+    background: #ffffff;
+    color: #0a0a10;
+    border: none;
+    border-radius: 14px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    margin-bottom: 6px;
+}
+
+.login-submit-btn:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.92);
+    transform: translateY(-1px);
+}
+
+.login-submit-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    transform: none !important;
+}
+
+/* Divider */
+.login-divider {
+    display: flex;
+    align-items: center;
+    text-align: center;
+    margin: 22px 0 18px 0;
+}
+
+.login-divider::before,
+.login-divider::after {
+    content: '';
+    flex: 1;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.login-divider span {
+    padding: 0 14px;
+    font-size: 0.84rem;
+    color: rgba(255, 255, 255, 0.4);
+    text-transform: lowercase;
+}
+
+/* Social & Local Buttons */
+.login-social-group {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.login-social-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    width: 100%;
+}
+
+.social-auth-btn {
+    width: 100%;
+    height: 52px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1.5px solid rgba(255, 255, 255, 0.12);
+    border-radius: 14px;
+    color: #ffffff;
+    font-size: 0.94rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    outline: none;
+}
+
+.social-auth-btn:hover {
+    background: rgba(255, 255, 255, 0.07);
+    border-color: rgba(255, 255, 255, 0.32);
+    transform: translateY(-1px);
+}
+
+.social-auth-btn:active {
+    transform: scale(0.99);
+}
+
+.social-auth-icon {
+    width: 20px;
+    height: 20px;
+    object-fit: contain;
+    display: block;
+}
+
+.github-icon {
+    filter: brightness(0) invert(1);
+}
+
+/* Local Account Button with Crisp White Styling */
+.local-account-btn {
+    width: 100%;
+    height: 52px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1.5px solid rgba(255, 255, 255, 0.28);
+    border-radius: 14px;
+    color: #ffffff;
+    font-size: 0.94rem;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    outline: none;
+}
+
+.local-account-btn:hover {
+    background: rgba(255, 255, 255, 0.09);
+    border-color: #ffffff;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 20px rgba(255, 255, 255, 0.08);
+}
+
+.local-account-btn:active {
+    transform: scale(0.99);
+}
+
+/* Switch between Sign in and Sign up */
+.login-switch-footer {
+    text-align: center;
+    margin-top: 24px;
+    font-size: 0.88rem;
+    color: rgba(255, 255, 255, 0.5);
+}
+
+.switch-state-btn {
+    background: none;
+    border: none;
+    color: #ffffff;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 0 4px;
+    text-decoration: underline;
+    transition: opacity 0.18s ease;
+}
+
+.switch-state-btn:hover {
+    opacity: 0.8;
+}
+
+/* Terms & Services Note */
+.auth-terms-text {
+    font-size: 0.78rem;
+    color: rgba(255, 255, 255, 0.45);
+    text-align: center;
+    line-height: 1.45;
+    margin: 4px 0 16px 0;
+}
+
+.auth-terms-link {
+    color: rgba(255, 255, 255, 0.75);
+    text-decoration: underline;
+    transition: color 0.18s ease;
+}
+
+.auth-terms-link:hover {
+    color: #ffffff;
+}
+
+/* Back Button for Local Profile View */
+.login-back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: transparent;
+    border: none;
+    color: rgba(255, 255, 255, 0.55);
+    font-size: 0.86rem;
+    font-weight: 500;
+    cursor: pointer;
+    margin-bottom: 12px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    align-self: flex-start;
+    transition: all 0.18s ease;
+}
+
+.login-back-btn:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.05);
+}
+
+/* Avatar Preview Circle with ? Placeholder & Live Blobatar */
+.create-avatar-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin: 8px 0 20px 0;
+    gap: 10px;
+}
+
+.create-avatar-circle {
+    width: 108px;
+    height: 108px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.03);
+    border: 2px dashed rgba(255, 255, 255, 0.22);
+    position: relative;
+    overflow: hidden;
+    transition: all 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.create-avatar-circle.has-avatar {
+    background: #171825;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+}
+
+.create-avatar-placeholder {
+    font-size: 2.8rem;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.32);
+    line-height: 1;
+    user-select: none;
+}
+
+.create-blobatar-preview {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.randomize-avatar-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: rgba(255, 255, 255, 0.7);
+    padding: 4px 12px;
+    border-radius: 16px;
+    font-size: 0.76rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.18s ease;
+}
+
+.randomize-avatar-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+/* PIN Setup Section */
+.set-pin-toggle-btn {
+    width: 100%;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1.5px dashed rgba(255, 255, 255, 0.18);
+    color: rgba(255, 255, 255, 0.75);
+    font-size: 0.88rem;
+    font-weight: 500;
+    cursor: pointer;
+    margin-bottom: 20px;
+    transition: all 0.18s ease;
+}
+
+.set-pin-toggle-btn:hover {
+    background: rgba(255, 255, 255, 0.07);
+    border-color: rgba(255, 255, 255, 0.45);
+    color: #ffffff;
+}
+
+.pin-setup-section {
+    margin-bottom: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.pin-setup-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 4px;
+}
+
+.pin-setup-label {
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.8);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.pin-remove-btn {
+    background: none;
+    border: none;
+    font-size: 0.76rem;
+    color: rgba(255, 255, 255, 0.45);
+    cursor: pointer;
+    text-decoration: underline;
+    padding: 0;
+}
+
+.pin-remove-btn:hover {
+    color: #ff5555;
+}
+
+.pin-setup-inputs {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+}
+
+.pin-setup-digit {
+    width: 48px;
+    height: 52px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1.5px solid rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+    font-size: 1.4rem;
+    font-weight: 600;
+    text-align: center;
+    outline: none;
+    transition: all 0.18s ease;
+}
+
+.pin-setup-digit:focus {
+    border-color: #ffffff;
+    background: rgba(255, 255, 255, 0.1);
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.08);
+}
+
+.pin-setup-digit.filled {
+    border-color: rgba(255, 255, 255, 0.55);
+}
+
+.pin-setup-hint {
+    font-size: 0.75rem;
+    color: #ff7b72;
+    text-align: center;
+    margin-top: -4px;
+}
+
+

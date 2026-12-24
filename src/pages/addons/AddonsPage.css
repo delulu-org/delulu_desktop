@@ -1,0 +1,734 @@
+/* ── AddonsPage.css ── */
+
+.addons-page {
+    width: 100%;
+    height: 100vh;
+    background-color: var(--color-bg-primary, #0a0a10);
+    background-image: radial-gradient(ellipse 80% 50% at 50% -20%, rgba(124, 92, 252, 0.04), transparent);
+    color: #ffffff;
+    box-sizing: border-box;
+    padding-top: 64px; /* DefaultNav clearance */
+    position: relative;
+    overflow: hidden;
+}
+
+/* In LeftAlignedNav mode */
+.left-nav-active .addons-page {
+    padding-top: 0px;
+    height: 100vh;
+}
+
+/* ── 2-Column Settings-Style Layout ── */
+.addons-layout {
+    display: flex;
+    max-width: 1200px;
+    margin: 0 auto;
+    height: 100%;
+    position: relative;
+}
+
+/* ── Left Sidebar Sub-tabs ── */
+.addons-sidebar {
+    width: 220px;
+    flex-shrink: 0;
+    padding: 90px 16px 120px 28px;
+    height: 100%;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.left-nav-active .addons-sidebar {
+    height: 100vh;
+    padding: 80px 16px 110px 28px;
+}
+
+.addons-nav-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+/* Capsule Tab Button matching Settings */
+.addons-tab-btn {
+    all: unset;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    height: 42px;
+    box-sizing: border-box;
+    padding: 0 22px;
+    border-radius: 9999px;
+    font-size: 15px;
+    font-weight: 500;
+    color: #727284;
+    cursor: pointer;
+    line-height: 1;
+    transition: color 140ms ease, background-color 140ms ease;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.addons-tab-btn > span {
+    display: inline-flex;
+    align-items: center;
+    line-height: 1;
+}
+
+.addons-tab-btn:hover {
+    color: #d2d2dc;
+    background-color: rgba(255, 255, 255, 0.03);
+}
+
+.addons-tab-btn.active {
+    color: #000000;
+    font-weight: 600;
+    background-color: #ffffff;
+    box-shadow: none;
+}
+
+.addons-tab-btn.active:hover {
+    color: #000000;
+    background-color: #ffffff;
+}
+
+.addons-tab-count {
+    font-size: 11.5px;
+    font-weight: 600;
+    opacity: 0.7;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+}
+
+/* Sidebar Footer */
+.addons-sidebar-footer {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    user-select: none;
+}
+
+.addons-footer-btn {
+    all: unset;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    color: #9494a6;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    height: 38px;
+    padding: 0 16px;
+    border-radius: 9999px;
+    border: 1px solid rgba(255, 255, 255, 0.12); /* Grey outline */
+    background: rgba(255, 255, 255, 0.03);
+    transition: color 130ms ease, border-color 130ms ease, background-color 130ms ease, transform 100ms ease;
+    box-sizing: border-box;
+    width: 100%;
+}
+
+.addons-footer-btn:hover:not(:disabled) {
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.26);
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.addons-footer-btn:active:not(:disabled) {
+    transform: scale(0.98);
+}
+
+.addons-footer-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* ── Right Content Area ── */
+.addons-content-wrapper {
+    flex: 1;
+    min-width: 0;
+    padding: 110px 32px 0 48px;
+    box-sizing: border-box;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.left-nav-active .addons-content-wrapper {
+    padding-top: 100px;
+}
+
+.addons-content-column {
+    width: 100%;
+    max-width: 760px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* ── Section Header Row (Search & Filters on same line as Catalog tab) ── */
+.addons-section-header {
+    height: 42px;
+    flex-shrink: 0;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    background: transparent;
+    box-sizing: border-box;
+}
+
+/* ── Search Box ── */
+.addons-search-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 9999px;
+    padding: 0 14px;
+    height: 38px;
+    width: 230px;
+    box-sizing: border-box;
+    transition: border-color 140ms ease, background-color 140ms ease, width 180ms ease;
+}
+
+.addons-search-box:focus-within {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.22);
+    width: 260px;
+}
+
+.addons-search-icon {
+    color: #71717a;
+    flex-shrink: 0;
+}
+
+.addons-search-box:focus-within .addons-search-icon {
+    color: #a1a1aa;
+}
+
+.addons-search-input {
+    all: unset;
+    font-size: 13px;
+    font-weight: 400;
+    color: #ffffff;
+    width: 100%;
+}
+
+.addons-search-input::placeholder {
+    color: #71717a;
+}
+
+.addons-search-clear-btn {
+    all: unset;
+    cursor: pointer;
+    color: #71717a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px;
+    border-radius: 50%;
+    transition: color 130ms ease;
+}
+
+.addons-search-clear-btn:hover {
+    color: #ffffff;
+}
+
+/* ── Type Filter Pill Selector (All / Local / HTTP / JS) ── */
+.addons-type-filter {
+    display: inline-flex;
+    align-items: center;
+    background-color: #12121e;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 9999px;
+    padding: 3px;
+    gap: 2px;
+}
+
+.addons-type-filter-btn {
+    all: unset;
+    padding: 5px 14px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #75758c;
+    border-radius: 9999px;
+    cursor: pointer;
+    transition: color 130ms ease, background-color 130ms ease;
+    white-space: nowrap;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.addons-type-filter-btn:hover {
+    color: #d2d2dc;
+}
+
+.addons-type-filter-btn.active {
+    color: #000000;
+    background-color: #ffffff;
+    font-weight: 600;
+}
+
+/* ── Addons List (Scrollable Cards Container, Hidden Scrollbar) ── */
+.addons-list {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-bottom: 60px;
+    mask-image: linear-gradient(to bottom, transparent 0px, black 14px, black 100%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0px, black 14px, black 100%);
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* IE and Edge */
+}
+
+.addons-list::-webkit-scrollbar {
+    display: none; /* Chrome, Safari, Chromium/Tauri Webview */
+    width: 0;
+    height: 0;
+}
+
+/* ── Add Addons Scroll Pane (Hidden Scrollbar) ── */
+.addons-tab-scroll-pane {
+    flex: 1;
+    overflow-y: auto;
+    padding-bottom: 60px;
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* IE and Edge */
+}
+
+.addons-tab-scroll-pane::-webkit-scrollbar {
+    display: none; /* Chrome, Safari, Chromium/Tauri Webview */
+    width: 0;
+    height: 0;
+}
+
+/* ── Add Addons (Ultra-minimal Centered) ── */
+.addons-add-minimal {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    width: 100%;
+    max-width: 540px;
+    margin: 0 auto;
+    padding-bottom: 120px;
+    gap: 14px;
+    box-sizing: border-box;
+    text-align: center;
+}
+
+.addons-add-form {
+    width: 100%;
+    margin: 0;
+}
+
+.addons-add-input-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+}
+
+.addons-add-input {
+    flex: 1;
+    min-width: 0;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    color: #ffffff;
+    font-size: 13.5px;
+    font-family: inherit;
+    height: 38px;
+    padding: 0 14px;
+    box-sizing: border-box;
+    outline: none;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.addons-add-input:focus {
+    border-color: rgba(255, 255, 255, 0.25);
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.addons-add-input::placeholder {
+    color: #52525b;
+}
+
+/* Minimal Tone Submit Button */
+.addons-add-btn-submit {
+    all: unset;
+    cursor: pointer;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #f4f4f5;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    height: 38px;
+    padding: 0 20px;
+    border-radius: 8px;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    user-select: none;
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.addons-add-btn-submit:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.14);
+    border-color: rgba(255, 255, 255, 0.24);
+    color: #ffffff;
+}
+
+.addons-add-btn-submit:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+/* Neutral monochrome disclaimer - NO colorful text */
+.addons-add-disclaimer {
+    font-size: 13px;
+    color: #71717a;
+    line-height: 1.5;
+    margin: 0;
+    text-align: center;
+}
+
+.addons-add-minimal .addon-feedback-msg {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    font-size: 13px;
+    padding: 6px 14px;
+    border-radius: 6px;
+    margin-top: 4px;
+}
+
+.feedback-success {
+    color: #a1a1aa;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.feedback-error {
+    color: #e4e4e7;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Empty State */
+.addons-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 64px 20px;
+    color: #71717a;
+    font-size: 14px;
+    text-align: center;
+    gap: 12px;
+}
+
+.addons-empty-icon {
+    opacity: 0.4;
+}
+
+.addons-empty-action-btn {
+    all: unset;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    color: #000000;
+    background: #ffffff;
+    padding: 8px 18px;
+    border-radius: 9999px;
+    margin-top: 6px;
+    transition: opacity 0.15s ease;
+}
+
+.addons-empty-action-btn:hover {
+    opacity: 0.9;
+}
+
+.addons-loading-state {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 20px;
+    color: #8c8c9e;
+    font-size: 13.5px;
+    gap: 10px;
+}
+
+.spin-animation {
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Responsive */
+@media (max-width: 860px) {
+    .addons-layout {
+        flex-direction: column;
+    }
+
+    .addons-sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+        top: 0;
+        padding: 24px 20px 10px;
+    }
+
+    .addons-nav-list {
+        flex-direction: row;
+        overflow-x: auto;
+        padding-bottom: 8px;
+    }
+
+    .addons-sidebar-footer {
+        display: none;
+    }
+
+    .addons-content-wrapper {
+        padding: 20px 20px 60px;
+    }
+}
+
+.addons-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.addons-sources-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 36px;
+    padding: 0 13px;
+    border-radius: 9999px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.03);
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.addons-sources-btn:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.24);
+    color: #ffffff;
+}
+
+.addons-sources-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.catalog-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 9000;
+    background: rgba(0, 0, 0, 0.72);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.catalog-modal {
+    width: 100%;
+    max-width: 480px;
+    background: var(--color-bg-primary, #0d0e14);
+    border: 1px solid #1f212d;
+    border-radius: 16px;
+    padding: 22px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+}
+
+.catalog-modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.catalog-modal-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: #ffffff;
+    letter-spacing: -0.01em;
+}
+
+.catalog-modal-subtitle {
+    margin: 4px 0 0;
+    font-size: 12.5px;
+    color: rgba(255, 255, 255, 0.55);
+}
+
+.catalog-modal-close {
+    background: transparent;
+    border: none;
+    color: rgba(255, 255, 255, 0.55);
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.catalog-modal-close:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+}
+
+.catalog-modal-form {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.catalog-modal-input {
+    flex: 1;
+    height: 38px;
+    padding: 0 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.03);
+    color: #ffffff;
+    font-size: 13px;
+    outline: none;
+}
+
+.catalog-modal-input:focus {
+    border-color: rgba(255, 255, 255, 0.35);
+}
+
+.catalog-modal-add-btn {
+    height: 38px;
+    padding: 0 18px;
+    border-radius: 9999px;
+    border: none;
+    background: #ffffff;
+    color: #000000;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.catalog-modal-add-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.catalog-modal-list {
+    display: flex;
+    flex-direction: column;
+    max-height: 220px;
+    overflow-y: auto;
+}
+
+.catalog-modal-empty {
+    padding: 18px 4px;
+    text-align: center;
+    font-size: 12.5px;
+    color: rgba(255, 255, 255, 0.45);
+}
+
+.catalog-source-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 2px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.catalog-source-row:last-child {
+    border-bottom: none;
+}
+
+.catalog-source-info {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.catalog-source-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: #ffffff;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.catalog-source-url {
+    font-size: 11.5px;
+    color: rgba(255, 255, 255, 0.45);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.catalog-source-remove {
+    background: transparent;
+    border: none;
+    color: rgba(255, 255, 255, 0.5);
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.catalog-source-remove:hover:not(:disabled) {
+    color: #fca5a5;
+    background: rgba(239, 68, 68, 0.12);
+}

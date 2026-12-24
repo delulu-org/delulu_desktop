@@ -1,0 +1,78 @@
+/* ============================================================
+   HOME PAGE — Delulu Editorial Redesign
+   Premium red #E11D2E · Cormorant Garamond · DM Sans
+   All continue-watching / top3 card logic preserved 1:1
+   ============================================================ */
+
+/* ── Page shell ────────────────────────────────────────────── */
+
+.home-page {
+    min-height: 100vh;
+    position: relative;
+    background: var(--color-bg-primary, #0a0a10);
+    transition: background-color 0.2s ease;
+}
+
+/* ── Body content — overlaps hero bottom fade ──────────────── */
+
+.home-content {
+    position: relative;
+    margin-top: clamp(-138px, -10vh, -92px);
+    z-index: 20;
+    padding-top: var(--spacing-md, 16px);
+    padding-bottom: var(--spacing-3xl, 48px);
+}
+
+/* ── Section wrapper ───────────────────────────────────────── */
+
+.home-section {
+    padding: 48px 0 0;
+}
+
+/* ── Section header — label + serif title + rule ───────────── */
+
+.home-section-header {
+    padding: 0 clamp(24px, 4vw, 48px);
+    margin-bottom: 22px;
+}
+
+.home-section-label {
+    display: none;
+}
+
+.home-section-title {
+    font-family: var(--font-display, 'Cormorant Garamond', Georgia, serif);
+    font-size: clamp(30px, 3vw, 40px);
+    font-weight: 400;
+    color: rgba(242, 236, 228, 0.96);
+    line-height: 1;
+    margin: 0 0 10px;
+}
+
+.home-section-rule {
+    display: none;
+}
+
+/* Hide the built-in ContentRow header when title="" */
+.home-section .content-row-header:has(h2:empty) {
+    display: none;
+}
+
+/* ── Responsive ────────────────────────────────────────────── */
+
+@media (max-width: 768px) {
+    .home-content {
+        margin-top: clamp(-72px, -6.5vh, -44px);
+        padding-top: var(--spacing-sm, 8px);
+    }
+
+    .home-section {
+        padding-top: 36px;
+    }
+}
+
+/* Skip layout and paint for off-screen Home sections below the fold */
+.home-content > section:nth-child(n + 3) {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 360px;
+}

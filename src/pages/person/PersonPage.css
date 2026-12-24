@@ -1,0 +1,417 @@
+.person-page {
+    min-height: 100vh;
+    background: var(--color-bg-primary, #0a0a10);
+    color: var(--color-text-primary, #ffffff);
+    padding: 132px clamp(28px, 5vw, 80px) 84px;
+    overflow-x: clip;
+}
+
+.person-container {
+    max-width: 1360px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 52px;
+}
+
+.person-hero {
+    display: grid;
+    grid-template-columns: 224px minmax(0, 1fr);
+    gap: 44px;
+    align-items: stretch;
+}
+
+.person-portrait-frame {
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--color-bg-tertiary, #16161d);
+    box-shadow: 0 22px 48px rgba(0, 0, 0, 0.45);
+}
+
+.person-portrait {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.person-portrait-fallback {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255, 255, 255, 0.25);
+}
+
+.person-meta-col {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+    min-height: 100%;
+}
+
+.person-name {
+    margin: 0;
+    font-family: var(--font-display, var(--font-family));
+    font-size: clamp(2.1rem, 3.8vw, 3.1rem);
+    font-weight: 600;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+}
+
+.person-subtitle {
+    margin: 0;
+    font-size: 0.94rem;
+    color: rgba(255, 255, 255, 0.68);
+    line-height: 1.45;
+}
+
+.person-socials {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 2px;
+}
+
+.person-social-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+}
+
+.person-social-btn img {
+    width: 17px;
+    height: 17px;
+    object-fit: contain;
+    display: block;
+}
+
+.person-social-btn:hover {
+    background: rgba(255, 255, 255, 0.11);
+    border-color: rgba(255, 255, 255, 0.22);
+}
+
+.person-social-btn:active {
+    transform: scale(0.96);
+}
+
+.person-bio-block {
+    max-width: 72ch;
+}
+
+.person-bio {
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.65;
+    color: rgba(255, 255, 255, 0.8);
+    white-space: pre-line;
+}
+
+.person-bio.clamped {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.person-bio-toggle {
+    margin-top: 6px;
+    padding: 0;
+    background: transparent;
+    border: none;
+    color: rgba(255, 255, 255, 0.56);
+    font-size: 0.84rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: color 0.15s ease;
+}
+
+.person-bio-toggle:hover {
+    color: #ffffff;
+}
+
+.person-facts {
+    margin: auto 0 0;
+    padding-top: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px 32px;
+}
+
+/* Minimalist Bio Modal */
+.person-bio-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    background: rgba(6, 6, 10, 0.72);
+    backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+
+.person-bio-modal {
+    width: min(640px, 100%);
+    max-height: 78vh;
+    display: flex;
+    flex-direction: column;
+    border-radius: 16px;
+    background: rgba(18, 18, 26, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+    overflow: hidden;
+}
+
+.person-bio-modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 20px 24px 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.person-bio-modal-title {
+    margin: 0;
+    font-family: var(--font-display, var(--font-family));
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #ffffff;
+}
+
+.person-bio-modal-close {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    border: none;
+    background: rgba(255, 255, 255, 0.06);
+    color: rgba(255, 255, 255, 0.72);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.person-bio-modal-close:hover {
+    background: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+}
+
+.person-bio-modal-body {
+    padding: 18px 24px 24px;
+    overflow-y: auto;
+}
+
+.person-bio-modal-body p {
+    margin: 0;
+    font-size: 0.96rem;
+    line-height: 1.7;
+    color: rgba(255, 255, 255, 0.84);
+    white-space: pre-line;
+}
+
+.person-fact {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 0.88rem;
+}
+
+.person-fact dt {
+    color: rgba(255, 255, 255, 0.48);
+}
+
+.person-fact dd {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.9);
+    font-weight: 500;
+}
+
+/* ── Sections ── */
+
+.person-section {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.person-section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.person-section-title {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: #ffffff;
+}
+
+/* Segmented pills matching SearchPage / Library */
+.person-filter-pills {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.person-filter-pill {
+    padding: 7px 15px;
+    border-radius: 999px;
+    border: none;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.66);
+    font-size: 0.82rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.person-filter-pill:hover {
+    color: #ffffff;
+}
+
+.person-filter-pill.active {
+    background: rgba(255, 255, 255, 0.14);
+    color: #ffffff;
+    font-weight: 600;
+}
+
+/* Filmography Grid */
+.person-credits-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+    gap: 24px 18px;
+}
+
+.person-credit-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 0;
+    background: transparent;
+    border: none;
+    text-align: left;
+    cursor: pointer;
+    min-width: 0;
+    content-visibility: auto;
+    contain-intrinsic-size: auto 295px;
+}
+
+.person-load-sentinel {
+    height: 1px;
+    width: 100%;
+}
+
+.person-credit-poster-wrap {
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--color-bg-tertiary, #16161d);
+}
+
+.person-credit-poster {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    opacity: 0;
+    transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.person-credit-poster.loaded {
+    opacity: 1;
+}
+
+.person-credit-card:hover .person-credit-poster {
+    transform: scale(1.025);
+}
+
+.person-credit-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    color: rgba(255, 255, 255, 0.28);
+}
+
+.person-credit-title {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.94);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.person-credit-meta {
+    font-size: 0.78rem;
+    color: rgba(255, 255, 255, 0.5);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-top: -4px;
+}
+
+/* Error State */
+
+.person-error-state {
+    min-height: 70vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    color: rgba(255, 255, 255, 0.68);
+}
+
+.person-error-state button {
+    padding: 9px 20px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+    cursor: pointer;
+}
+
+@media (max-width: 900px) {
+    .person-hero {
+        grid-template-columns: 168px minmax(0, 1fr);
+        gap: 28px;
+        padding-left: 0;
+        padding-top: 44px;
+    }
+}
+
+@media (max-width: 640px) {
+    .person-hero {
+        grid-template-columns: 1fr;
+    }
+    .person-portrait-frame {
+        max-width: 180px;
+    }
+}

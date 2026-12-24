@@ -1,0 +1,212 @@
+/* ==========================================================================
+   LibraryPage.css - Minimal OLED & Midnight Themed Library Experience
+   ========================================================================== */
+
+.library-page {
+    min-height: 100vh;
+    background-color: var(--color-bg-primary, #0a0a10);
+    color: var(--color-text-primary, #ffffff);
+    padding: calc(var(--nav-height, 68px) + 24px) clamp(24px, 3.2vw, 56px) 100px;
+    position: relative;
+    box-sizing: border-box;
+    width: 100%;
+}
+
+@media (max-width: 768px) {
+    .library-page {
+        padding: calc(var(--nav-height, 68px) + 16px) clamp(16px, 3vw, 24px) 60px;
+    }
+}
+
+.library-container {
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+}
+
+/* ── Header & Tabs ────────────────────────────────────────────────────────── */
+
+.library-header {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    margin-bottom: 32px;
+}
+
+.library-title {
+    font-size: 2.25rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--color-text-primary, #ffffff);
+    margin: 0;
+    line-height: 1.1;
+}
+
+.library-tabs {
+    display: inline-flex;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 9999px;
+    padding: 4px;
+    width: fit-content;
+}
+
+.library-tab-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 20px;
+    border-radius: 9999px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.6);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    outline: none;
+    user-select: none;
+}
+
+.library-tab-btn:hover {
+    color: rgba(255, 255, 255, 0.9);
+}
+
+.library-tab-btn.active {
+    background: rgba(255, 255, 255, 0.15);
+    color: #ffffff;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.library-tab-badge {
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.8);
+    min-width: 14px;
+    text-align: center;
+}
+
+.library-tab-btn.active .library-tab-badge {
+    background: rgba(255, 255, 255, 0.25);
+    color: #ffffff;
+}
+
+/* ── Content Grid ────────────────────────────────────────────────────────── */
+
+.library-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    column-gap: clamp(16px, 1.8vw, 26px);
+    row-gap: clamp(32px, 3.2vw, 44px);
+    margin-top: 8px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.library-grid .content-card {
+    width: 100%;
+    max-width: 100%;
+}
+
+@media (min-width: 1800px) {
+    .library-grid {
+        grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+        column-gap: 28px;
+        row-gap: 46px;
+    }
+}
+
+@media (max-width: 1100px) {
+    .library-grid {
+        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+        column-gap: 18px;
+        row-gap: 32px;
+    }
+}
+
+@media (max-width: 640px) {
+    .library-grid {
+        grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+        column-gap: 14px;
+        row-gap: 26px;
+    }
+}
+
+@media (max-width: 380px) {
+    .library-grid {
+        grid-template-columns: repeat(2, 1fr);
+        column-gap: 10px;
+        row-gap: 22px;
+    }
+}
+
+/* ── Skeleton Loading ────────────────────────────────────────────────────── */
+
+.library-skeleton-card {
+    aspect-ratio: 2 / 3;
+    border-radius: 12px;
+    background: linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.03) 0%,
+        rgba(255, 255, 255, 0.07) 50%,
+        rgba(255, 255, 255, 0.03) 100%
+    );
+    background-size: 200% 100%;
+    animation: libraryShimmer 1.6s infinite ease-in-out;
+}
+
+@keyframes libraryShimmer {
+    0% {
+        background-position: 200% 0;
+    }
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+/* ── Empty State ─────────────────────────────────────────────────────────── */
+
+.library-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 380px;
+    padding: 60px 24px;
+    text-align: center;
+}
+
+.library-empty-icon {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: rgba(255, 255, 255, 0.4);
+    margin-bottom: 20px;
+}
+
+.library-empty-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 0 0 8px 0;
+    letter-spacing: -0.01em;
+}
+
+.library-empty-desc {
+    font-size: 0.9rem;
+    color: rgba(255, 255, 255, 0.5);
+    max-width: 380px;
+    margin: 0;
+    line-height: 1.5;
+}

@@ -1,0 +1,232 @@
+/* ============================================
+   General Tab - Profile, Links, Trakt & Discord
+   ============================================ */
+
+.general-tab-content {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+}
+
+.general-profile-banner {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    user-select: none;
+}
+
+/* Avatar Circle */
+.general-avatar-circle {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1.5px solid rgba(255, 255, 255, 0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1), border-color 140ms ease;
+}
+
+.general-avatar-circle:hover {
+    transform: scale(1.05);
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+.general-avatar-btn {
+    all: unset;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.general-avatar-btn:hover {
+    transform: scale(1.06);
+    will-change: transform;
+}
+
+.general-avatar-btn:not(:hover) {
+    will-change: auto;
+}
+
+.general-avatar-img {
+    width: 80px !important;
+    height: 80px !important;
+    display: block;
+}
+
+/* Profile Text Group */
+.general-profile-info {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    justify-content: center;
+}
+
+.general-profile-name {
+    font-size: 20px;
+    font-weight: 600;
+    color: #ffffff;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+}
+
+.general-account-tag {
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.45);
+    font-weight: 500;
+    line-height: 1.2;
+}
+
+/* Profile Action Buttons */
+.general-profile-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+}
+
+.general-action-btn {
+    all: unset;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 36px;
+    padding: 0 16px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    cursor: pointer;
+    user-select: none;
+    box-sizing: border-box;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 100ms ease;
+}
+
+.general-btn-switch {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+}
+
+.general-btn-switch:hover {
+    background: rgba(255, 255, 255, 0.14);
+    border-color: rgba(255, 255, 255, 0.22);
+}
+
+.general-btn-switch:active {
+    transform: scale(0.98);
+}
+
+.general-btn-auth {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    color: rgba(255, 255, 255, 0.72);
+}
+
+.general-btn-auth:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+}
+
+.general-btn-auth.is-signout:hover:not(:disabled) {
+    background: rgba(239, 68, 68, 0.12);
+    border-color: rgba(239, 68, 68, 0.28);
+    color: #fca5a5;
+}
+
+.general-btn-auth:active:not(:disabled) {
+    transform: scale(0.98);
+}
+
+.general-btn-auth:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.general-account-tag-skeleton {
+    width: 140px;
+    height: 14px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.08);
+    animation: pulseGeneralSkeleton 1.2s ease-in-out infinite;
+}
+
+.general-profile-auth-btn-skeleton {
+    width: 64px;
+    height: 14px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.08);
+    margin-top: 2px;
+    animation: pulseGeneralSkeleton 1.2s ease-in-out infinite;
+}
+
+@keyframes pulseGeneralSkeleton {
+    0%, 100% {
+        opacity: 0.35;
+    }
+    50% {
+        opacity: 0.75;
+    }
+}
+
+
+/* Divider Line */
+.general-divider {
+    height: 1px;
+    background-color: rgba(255, 255, 255, 0.06);
+    margin: 32px 0 24px;
+    width: 100%;
+}
+
+/* Discord Rich Presence Group */
+.general-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.general-group-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 10px 0;
+}
+
+.general-group-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: #ffffff;
+}
+
+.general-group-title {
+    font-size: 16px;
+    font-weight: 500;
+    color: #ffffff;
+    letter-spacing: -0.01em;
+    margin: 0;
+}
+
+/* Inline Discord Activity Row */
+.general-setting-inline-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 0;
+    user-select: none;
+}
+
+.general-setting-label {
+    font-size: 15px;
+    font-weight: 400;
+    color: #dedee8;
+    letter-spacing: -0.01em;
+}

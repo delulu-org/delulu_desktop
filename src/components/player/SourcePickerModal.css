@@ -1,0 +1,141 @@
+/* ============================================================================
+   Delulu Desktop - Source Picker Modal
+   Cinematic glassmorphism dialog for selecting video stream sources
+   ============================================================================ */
+
+.source-picker-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    background: rgba(0, 0, 0, 0.82);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    overscroll-behavior: contain;
+    animation: spFadeIn 0.18s ease-out forwards;
+}
+
+@keyframes spFadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+.source-picker-modal {
+    width: 100%;
+    max-width: 580px;
+    max-height: 82vh;
+    background: #0f1016;
+    border: none;
+    border-radius: 14px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    overscroll-behavior: contain;
+    animation: spScaleUp 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes spScaleUp {
+    from {
+        opacity: 0;
+        transform: scale(0.96) translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+.source-picker-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px 4px 16px;
+}
+
+.source-picker-filter-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px 4px 16px;
+}
+
+.source-picker-status {
+    display: flex;
+    align-items: center;
+    min-height: 20px;
+}
+
+.source-picker-fun-status,
+.source-picker-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.65);
+    letter-spacing: -0.01em;
+    user-select: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 480px;
+    animation: spFadeIn 0.2s ease-out;
+}
+
+.source-picker-close-btn {
+    background: transparent;
+    border: none;
+    color: rgba(255, 255, 255, 0.5);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 4px;
+    transition: color 0.15s ease;
+}
+
+.source-picker-close-btn:hover {
+    background: transparent;
+    color: #ffffff;
+    transform: none;
+}
+
+.source-picker-body {
+    flex: 1;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 4px 16px 16px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.source-picker-body::-webkit-scrollbar {
+    width: 6px;
+    display: block;
+}
+
+.source-picker-body::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.source-picker-body::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 4px;
+}
+
+.source-picker-empty {
+    text-align: center;
+    padding: 40px 20px;
+    color: rgba(255, 255, 255, 0.5);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+}

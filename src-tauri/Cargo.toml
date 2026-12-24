@@ -1,0 +1,45 @@
+[package]
+name = "delulu_desktop"
+version = "1.0.0"
+description = "Delulu Desktop Client"
+authors = ["Delulu Team"]
+edition = "2021"
+
+[lib]
+name = "delulu_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-shell = "2"
+tauri-plugin-dialog = "2"
+tauri-plugin-single-instance = "2"
+tauri-plugin-deep-link = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+delulu_shell_lib = { path = "../../delulu_shell_lib" }
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+sentry = { version = "0.35", default-features = false, features = ["backtrace", "contexts", "panic", "reqwest", "rustls", "tracing"] }
+
+[features]
+devtools = ["tauri/devtools"]
+
+[profile.dev]
+opt-level = 0
+debug = 1
+codegen-units = 256
+incremental = true
+
+[profile.dev.package."*"]
+opt-level = 2
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+panic = "unwind"
+strip = true
+overflow-checks = false
