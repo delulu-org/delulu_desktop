@@ -128,6 +128,26 @@ export default function AddonsPage() {
         }
     };
 
+    const formatAddonError = (raw: string): string => {
+        const lower = raw.toLowerCase();
+        const rules: Array<[string, string]> = [
+            ['signature', 'Addon signature verification failed.'],
+            ['tampering detected', 'Addon checksum mismatch — bundle may be tampered.'],
+            ['does not provide binaries', 'Addon does not support your platform.'],
+            ['reserved for official delulu', 'Reserved official Delulu addon namespace.'],
+            ['manifest contract validation', 'Invalid addon manifest format.'],
+            ['failed to parse manifest', 'Could not parse addon manifest JSON.'],
+            ['missing required', 'Addon manifest is missing required fields.'],
+            ['ssrf', 'Blocked unsafe addon URL.'],
+            ['timed out', 'Timed out fetching addon manifest.'],
+            ['connection refused', 'Could not connect to addon URL.'],
+        ];
+        for (const [needle, shortMsg] of rules) {
+            if (lower.includes(needle)) return shortMsg;
+        }
+        return raw.length > 110 ? `${raw.slice(0, 107)}...` : raw;
+    };
+
     // Handle custom manifest URL installation
     const handleCustomInstall = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -139,29 +159,24 @@ export default function AddonsPage() {
         try {
             const ok = await customInstallAddon(trimmed);
             if (ok) {
-                setCustomFeedback({ type: 'success', text: 'Addon successfully installed!' });
+                showToast('Addon installed', { variant: 'success', durationMs: 2500 });
                 setCustomUrl('');
                 setTimeout(() => {
                     setActiveTab('installed');
                     setCustomFeedback(null);
-                }, 1200);
+                }, 600);
             } else {
-                setCustomFeedback({
-                    type: 'error',
-                    text:
-                        useAddonStore.getState().error ||
-                        'Installation failed. Paste a Delulu manifest URL or a Stremio install link.',
-                });
+                const raw =
+                    useAddonStore.getState().error ||
+                    'Installation failed. Check the manifest URL.';
+                showToast(formatAddonError(raw), { variant: 'error', durationMs: 4500 });
             }
         } catch (err: any) {
-            setFeedbackSafe(err?.message || 'Failed to install custom addon');
+            const raw = err?.message || 'Failed to install custom addon';
+            showToast(formatAddonError(raw), { variant: 'error', durationMs: 4500 });
         } finally {
             setIsInstallingCustom(false);
         }
-    };
-
-    const setFeedbackSafe = (text: string) => {
-        setCustomFeedback({ type: 'error', text });
     };
 
     // ── Build Catalog & Installed Addon Lists ─────────────────────────────────

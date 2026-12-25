@@ -1,7 +1,7 @@
 {
   "name": "delulu_desktop",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Delulu desktop client - Modern Media Browser",
   "type": "module",
   "scripts": {
