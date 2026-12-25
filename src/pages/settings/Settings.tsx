@@ -38,6 +38,7 @@ export const Settings: React.FC = () => {
     const [searchParams, setSearchParams] = useSearchParams();
     const [activeTab, setActiveTab] = useState<SettingsTabId>('general');
     const isManualScroll = useRef(false);
+    const pendingTabRef = useRef<SettingsTabId | null>(null);
 
     useEffect(() => {
         void useSettingsStore.getState().fetchPreferences();
@@ -48,24 +49,33 @@ export const Settings: React.FC = () => {
         const tabParam = searchParams.get('tab') as SettingsTabId | null;
         if (!tabParam || !TABS.some((t) => t.id === tabParam)) return;
 
+        pendingTabRef.current = tabParam;
         setActiveTab(tabParam);
+
+        const nextParams = new URLSearchParams(searchParams);
+        nextParams.delete('tab');
+        setSearchParams(nextParams, { replace: true });
+    }, [searchParams, setSearchParams]);
+
+    // Execute deferred scroll separately so clearing ?tab= does not cancel the scroll timer
+    useEffect(() => {
+        const targetTab = pendingTabRef.current;
+        if (!targetTab) return;
+        pendingTabRef.current = null;
+
         isManualScroll.current = true;
         const timer = window.setTimeout(() => {
-            const target = document.getElementById(`section-${tabParam}`);
+            const target = document.getElementById(`section-${targetTab}`);
             if (target) {
                 target.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }
             window.setTimeout(() => {
                 isManualScroll.current = false;
             }, 800);
-        }, 80);
-
-        const nextParams = new URLSearchParams(searchParams);
-        nextParams.delete('tab');
-        setSearchParams(nextParams, { replace: true });
+        }, 160);
 
         return () => window.clearTimeout(timer);
-    }, [searchParams, setSearchParams]);
+    }, [activeTab]);
 
     const handleTabClick = (tabId: SettingsTabId) => {
         setActiveTab(tabId);

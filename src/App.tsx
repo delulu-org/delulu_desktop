@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useState, useRef } from 'react';
 import { HashRouter, Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { check as checkForAppUpdate } from '@tauri-apps/plugin-updater';
+import { useUpdateStore } from './store/useUpdateStore';
 import { Navigation, RouteScrollManager } from './components/nav';
 import { Home } from './pages/home';
 import { SearchPage } from './pages/search';
@@ -56,17 +56,16 @@ function AppShell() {
         }
 
         const timer = window.setTimeout(() => {
-            checkForAppUpdate()
-                .then((update) => {
-                    if (cancelled || !update?.available) return;
-                    showToast(`Update v${update.version} is available`, {
+            useUpdateStore
+                .getState()
+                .checkForUpdates({ silent: true })
+                .then((version) => {
+                    if (cancelled || !version) return;
+                    showToast(`Update v${version} is available`, {
                         actionLabel: 'View',
                         durationMs: 8000,
                         onClick: () => navigate('/settings?tab=updates'),
                     });
-                })
-                .catch(() => {
-                    // Silent background check: ignore offline/endpoint errors on startup
                 });
         }, 3000);
 

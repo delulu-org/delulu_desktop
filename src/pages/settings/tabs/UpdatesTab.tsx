@@ -1,28 +1,19 @@
-import React, { useRef, useState } from 'react';
-import { check, type Update } from '@tauri-apps/plugin-updater';
-import { relaunch } from '@tauri-apps/plugin-process';
+import React, { useState } from 'react';
 import { RefreshCw, CheckCircle2, Download, RotateCcw, AlertCircle } from 'lucide-react';
+import { useUpdateStore } from '../../../store/useUpdateStore';
 import { ToggleSwitch } from '../common/ToggleSwitch';
 import './UpdatesTab.css';
-
-export type UpdateStatus =
-    | 'idle'
-    | 'checking'
-    | 'up-to-date'
-    | 'available'
-    | 'downloading'
-    | 'ready'
-    | 'error';
 
 const AUTO_UPDATE_STORAGE_KEY = 'delulu_auto_check_updates';
 
 export const UpdatesTab: React.FC = () => {
-    const [status, setStatus] = useState<UpdateStatus>('idle');
-    const [availableVersion, setAvailableVersion] = useState<string | null>(null);
-    const [downloadProgress, setDownloadProgress] = useState<number>(0);
-    const [lastCheckedLabel, setLastCheckedLabel] = useState<string>('Not checked yet');
-    const [errorMessage, setErrorMessage] = useState<string | null>(null);
-    const pendingUpdateRef = useRef<Update | null>(null);
+    const status = useUpdateStore((s) => s.status);
+    const availableVersion = useUpdateStore((s) => s.availableVersion);
+    const downloadProgress = useUpdateStore((s) => s.downloadProgress);
+    const lastCheckedLabel = useUpdateStore((s) => s.lastCheckedLabel);
+    const errorMessage = useUpdateStore((s) => s.errorMessage);
+    const handlePrimaryAction = useUpdateStore((s) => s.handlePrimaryAction);
+
     const [autoCheck, setAutoCheck] = useState<boolean>(() => {
         try {
             const saved = localStorage.getItem(AUTO_UPDATE_STORAGE_KEY);
@@ -39,77 +30,6 @@ export const UpdatesTab: React.FC = () => {
         } catch {
             // Ignore storage errors
         }
-    };
-
-    const handleCheckForUpdates = async () => {
-        if (status === 'checking' || status === 'downloading') return;
-        setStatus('checking');
-        setErrorMessage(null);
-
-        try {
-            const update = await check();
-            if (update?.available) {
-                pendingUpdateRef.current = update;
-                setAvailableVersion(update.version);
-                setStatus('available');
-            } else {
-                pendingUpdateRef.current = null;
-                setAvailableVersion(null);
-                setStatus('up-to-date');
-            }
-            setLastCheckedLabel('Last checked just now');
-        } catch (err) {
-            const msg = err instanceof Error ? err.message : String(err);
-            setErrorMessage(msg || 'Could not check for updates');
-            setStatus('error');
-        }
-    };
-
-    const handleDownloadAndInstall = async () => {
-        const update = pendingUpdateRef.current;
-        if (!update) {
-            void handleCheckForUpdates();
-            return;
-        }
-
-        setStatus('downloading');
-        setDownloadProgress(0);
-        setErrorMessage(null);
-
-        let downloaded = 0;
-        let total = 0;
-
-        try {
-            await update.downloadAndInstall((event) => {
-                if (event.event === 'Started') {
-                    total = event.data.contentLength ?? 0;
-                } else if (event.event === 'Progress') {
-                    downloaded += event.data.chunkLength;
-                    if (total > 0) {
-                        setDownloadProgress(Math.min(100, Math.round((downloaded / total) * 100)));
-                    }
-                } else if (event.event === 'Finished') {
-                    setDownloadProgress(100);
-                }
-            });
-            setStatus('ready');
-        } catch (err) {
-            const msg = err instanceof Error ? err.message : String(err);
-            setErrorMessage(msg || 'Failed to download update');
-            setStatus('error');
-        }
-    };
-
-    const handlePrimaryAction = () => {
-        if (status === 'available') {
-            void handleDownloadAndInstall();
-            return;
-        }
-        if (status === 'ready') {
-            void relaunch();
-            return;
-        }
-        void handleCheckForUpdates();
     };
 
     const getHeadline = (): { title: string; badge?: string } => {
