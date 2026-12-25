@@ -43,6 +43,13 @@ jobs:
         working-directory: delulu_desktop
         run: npm ci
 
+      - name: Download mpv-x64 runtime DLLs
+        run: |
+          New-Item -ItemType Directory -Force -Path delulu_shell_lib\mpv-x64 | Out-Null
+          Invoke-WebRequest -Uri "https://github.com/delulu-org/delulu_shell_lib/releases/download/v1.0.1/mpv-x64.zip" -OutFile "mpv-x64.zip" -UseBasicParsing
+          Expand-Archive -Path "mpv-x64.zip" -DestinationPath "delulu_shell_lib\mpv-x64" -Force
+          Remove-Item "mpv-x64.zip" -Force
+
       - name: Build and publish Tauri release
         uses: tauri-apps/tauri-action@v0
         with:
