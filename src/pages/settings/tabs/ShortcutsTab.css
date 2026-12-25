@@ -7,7 +7,6 @@
     display: flex;
     flex-direction: column;
     width: 100%;
-    padding-bottom: 420px; /* Generous blank space at the bottom to allow comfortable scrolling */
 }
 
 .shortcuts-section-title {

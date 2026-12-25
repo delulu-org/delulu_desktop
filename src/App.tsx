@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState, useRef } from 'react';
 import { HashRouter, Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { check as checkForAppUpdate } from '@tauri-apps/plugin-updater';
 import { Navigation, RouteScrollManager } from './components/nav';
 import { Home } from './pages/home';
 import { SearchPage } from './pages/search';
@@ -45,6 +46,35 @@ function AppShell() {
     const isPlayerOpen = usePlayerStore((state) => state.isOpen);
     const location = useLocation();
     const navigate = useNavigate();
+
+    useEffect(() => {
+        let cancelled = false;
+        try {
+            if (localStorage.getItem('delulu_auto_check_updates') === 'false') return;
+        } catch {
+            // Proceed if storage is unavailable
+        }
+
+        const timer = window.setTimeout(() => {
+            checkForAppUpdate()
+                .then((update) => {
+                    if (cancelled || !update?.available) return;
+                    showToast(`Update v${update.version} is available`, {
+                        actionLabel: 'View',
+                        durationMs: 8000,
+                        onClick: () => navigate('/settings?tab=updates'),
+                    });
+                })
+                .catch(() => {
+                    // Silent background check: ignore offline/endpoint errors on startup
+                });
+        }, 3000);
+
+        return () => {
+            cancelled = true;
+            window.clearTimeout(timer);
+        };
+    }, [navigate]);
 
     const isDetailsPage = location.pathname.startsWith('/details/') || location.pathname.startsWith('/person/');
     const isLeftNavActive = uiMode === 'left-aligned' && !isDetailsPage;

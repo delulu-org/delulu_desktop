@@ -2,6 +2,7 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { sentryVitePlugin } from "@sentry/vite-plugin";
 import path from "node:path";
+import pkg from "./package.json" with { type: "json" };
 
 // @ts-expect-error process is a nodejs global
 const host = process.env.TAURI_DEV_HOST;
@@ -18,7 +19,7 @@ export default defineConfig(async () => ({
             org: "delulu-7s",
             project: "delulu-desktop",
             authToken: process.env.SENTRY_AUTH_TOKEN,
-            release: { name: "delulu@1.0.0" },
+            release: { name: `delulu@${pkg.version}` },
             sourcemaps: { filesToDeleteAfterUpload: ["dist/**/*.map"] },
           }),
         ]

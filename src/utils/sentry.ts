@@ -1,4 +1,5 @@
 import * as Sentry from '@sentry/react';
+import pkg from '../../package.json';
 
 const SENSITIVE_URL_PARTS = ['/auth/', '/pin', '/api-key', '/account', '/details/', '/player'];
 
@@ -19,7 +20,7 @@ export function initSentry(): void {
 
     Sentry.init({
         dsn: dsn.trim(),
-        release: 'delulu@1.0.0',
+        release: `delulu@${pkg.version}`,
         environment: import.meta.env.DEV ? 'development' : 'production',
         tracesSampleRate: import.meta.env.DEV ? 1.0 : 0.1,
         beforeSend(event) {

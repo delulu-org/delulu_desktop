@@ -1,0 +1,182 @@
+/* ============================================
+   Updates Tab - Containerless Settings Layout
+   Matches GeneralTab / ShortcutsTab Flat Rows
+   ============================================ */
+
+.updates-tab-content {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    padding-bottom: 420px; /* Bottom scroll clearance for Settings ScrollSpy */
+}
+
+.updates-section-title {
+    font-size: 26px;
+    font-weight: 600;
+    color: #ffffff;
+    letter-spacing: -0.02em;
+    margin: 0 0 24px 0;
+}
+
+.updates-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.updates-version-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.updates-title-line {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.updates-app-name {
+    font-size: 16px;
+    font-weight: 500;
+    color: #ffffff;
+    letter-spacing: -0.01em;
+}
+
+.updates-version-badge {
+    font-size: 13px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: #c8c8d6;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 2px 9px;
+    border-radius: 9999px;
+    line-height: 1.4;
+}
+
+.updates-status-line {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 14px;
+    color: #8c8c9e;
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+.updates-icon-spin {
+    color: #d2d2dc;
+    animation: updatesSpin 1s linear infinite;
+}
+
+.updates-icon-success {
+    color: #4ade80;
+}
+
+.updates-icon-accent {
+    color: #ffffff;
+}
+
+.updates-icon-error {
+    color: #f87171;
+}
+
+@keyframes updatesSpin {
+    from {
+        transform: rotate(0deg);
+    }
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.updates-primary-btn {
+    all: unset;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 9px 18px;
+    border-radius: 9999px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #000000;
+    background-color: #ffffff;
+    cursor: pointer;
+    white-space: nowrap;
+    user-select: none;
+    transition: opacity 140ms ease, transform 120ms ease;
+}
+
+.updates-primary-btn:hover:not(:disabled) {
+    opacity: 0.9;
+}
+
+.updates-primary-btn:active:not(:disabled) {
+    transform: scale(0.98);
+}
+
+.updates-primary-btn:disabled {
+    opacity: 0.55;
+    cursor: default;
+}
+
+.updates-progress-track {
+    width: 100%;
+    height: 3px;
+    margin-top: 16px;
+    border-radius: 9999px;
+    background-color: rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+}
+
+.updates-progress-fill {
+    height: 100%;
+    background-color: #ffffff;
+    border-radius: 9999px;
+    transition: width 180ms ease-out;
+}
+
+.updates-divider {
+    height: 1px;
+    width: 100%;
+    background-color: rgba(255, 255, 255, 0.06);
+    margin: 28px 0;
+}
+
+.updates-pref-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 48px;
+    padding: 4px 0;
+    gap: 20px;
+    user-select: none;
+}
+
+.updates-pref-text {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.updates-pref-title {
+    font-size: 15px;
+    font-weight: 400;
+    color: #dedee8;
+    letter-spacing: -0.01em;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+}
+
+.updates-pref-desc {
+    font-size: 13.5px;
+    color: #7c7c98;
+    letter-spacing: -0.01em;
+}

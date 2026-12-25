@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { open as openExternal } from '@tauri-apps/plugin-shell';
 import { useSettingsStore } from '../../store/useSettingsStore';
 import { GeneralTab } from './tabs/GeneralTab';
@@ -6,9 +7,10 @@ import { InterfaceTab } from './tabs/InterfaceTab';
 import { PlayerTab } from './tabs/PlayerTab';
 import { StreamingTab } from './tabs/StreamingTab';
 import { ShortcutsTab } from './tabs/ShortcutsTab';
+import { UpdatesTab } from './tabs/UpdatesTab';
 import './Settings.css';
 
-export type SettingsTabId = 'general' | 'interface' | 'player' | 'streaming' | 'shortcuts';
+export type SettingsTabId = 'general' | 'interface' | 'player' | 'streaming' | 'shortcuts' | 'updates';
 
 interface TabItem {
     id: SettingsTabId;
@@ -21,6 +23,7 @@ const TABS: TabItem[] = [
     { id: 'player', label: 'Player' },
     { id: 'streaming', label: 'Streaming' },
     { id: 'shortcuts', label: 'Shortcuts' },
+    { id: 'updates', label: 'Updates' },
 ];
 
 const FOOTER_LINKS: { label: string; url: string }[] = [
@@ -28,9 +31,11 @@ const FOOTER_LINKS: { label: string; url: string }[] = [
     { label: 'GitHub', url: 'https://github.com/delulu-org' },
     { label: 'Terms of Service', url: 'https://delusion.tech/terms' },
     { label: 'Privacy Policy', url: 'https://delusion.tech/privacy' },
+    { label: 'Licenses', url: 'https://delusion.tech/licenses' },
 ];
 
 export const Settings: React.FC = () => {
+    const [searchParams, setSearchParams] = useSearchParams();
     const [activeTab, setActiveTab] = useState<SettingsTabId>('general');
     const isManualScroll = useRef(false);
 
@@ -38,6 +43,29 @@ export const Settings: React.FC = () => {
         void useSettingsStore.getState().fetchPreferences();
         void useSettingsStore.getState().fetchEngineSettings();
     }, []);
+
+    useEffect(() => {
+        const tabParam = searchParams.get('tab') as SettingsTabId | null;
+        if (!tabParam || !TABS.some((t) => t.id === tabParam)) return;
+
+        setActiveTab(tabParam);
+        isManualScroll.current = true;
+        const timer = window.setTimeout(() => {
+            const target = document.getElementById(`section-${tabParam}`);
+            if (target) {
+                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+            window.setTimeout(() => {
+                isManualScroll.current = false;
+            }, 800);
+        }, 80);
+
+        const nextParams = new URLSearchParams(searchParams);
+        nextParams.delete('tab');
+        setSearchParams(nextParams, { replace: true });
+
+        return () => window.clearTimeout(timer);
+    }, [searchParams, setSearchParams]);
 
     const handleTabClick = (tabId: SettingsTabId) => {
         setActiveTab(tabId);
@@ -157,6 +185,14 @@ export const Settings: React.FC = () => {
                         {/* Section 5: Shortcuts */}
                         <section id="section-shortcuts" className="settings-scroll-section">
                             <ShortcutsTab />
+                        </section>
+
+                        {/* Section Divider */}
+                        <div className="settings-continuous-divider" />
+
+                        {/* Section 6: Updates */}
+                        <section id="section-updates" className="settings-scroll-section">
+                            <UpdatesTab />
                         </section>
                     </div>
                 </main>

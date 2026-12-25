@@ -52,7 +52,7 @@ pub fn run() {
         sentry::init((
             dsn,
             sentry::ClientOptions {
-                release: Some("delulu@1.0.0".into()),
+                release: Some(concat!("delulu@", env!("CARGO_PKG_VERSION")).into()),
                 environment: Some(if cfg!(debug_assertions) { "development" } else { "production" }.into()),
                 send_default_pii: false,
                 traces_sample_rate: if cfg!(debug_assertions) { 1.0 } else { 0.1 },
@@ -129,6 +129,8 @@ pub fn run() {
         .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_deep_link::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_process::init())
         .plugin(delulu_shell_lib::init())
         // Registered handlers including catalog & addons lifecycle
         .invoke_handler(delulu_shell_lib::invoke_handler())

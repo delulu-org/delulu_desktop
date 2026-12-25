@@ -1,0 +1,66 @@
+name: Release Desktop
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  publish-tauri:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout delulu_desktop
+        uses: actions/checkout@v4
+        with:
+          path: delulu_desktop
+
+      - name: Checkout delulu_shell_lib
+        uses: actions/checkout@v4
+        with:
+          repository: delulu-org/delulu_shell_lib
+          path: delulu_shell_lib
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: delulu_desktop/package-lock.json
+
+      - name: Setup Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Rust cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: delulu_desktop/src-tauri
+
+      - name: Install frontend dependencies
+        working-directory: delulu_desktop
+        run: npm ci
+
+      - name: Build and publish Tauri release
+        uses: tauri-apps/tauri-action@v0
+        with:
+          projectPath: delulu_desktop
+          tagName: ${{ github.ref_name }}
+          releaseName: Delulu ${{ github.ref_name }}
+          releaseBody: See the assets to download and install this version.
+          releaseDraft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          DELULU_OFFICIAL_PUBKEY: ${{ secrets.DELULU_OFFICIAL_PUBKEY }}
+          DELULU_GATEWAY_URL: ${{ secrets.DELULU_GATEWAY_URL }}
+          DELULU_HMAC_SECRET: ${{ secrets.DELULU_HMAC_SECRET }}
+          DELULU_SUPABASE_URL: ${{ secrets.DELULU_SUPABASE_URL }}
+          DELULU_SUPABASE_ANON_KEY: ${{ secrets.DELULU_SUPABASE_ANON_KEY }}
+          DELULU_SENTRY_DSN: ${{ secrets.DELULU_SENTRY_DSN }}
+          VITE_SENTRY_DSN: ${{ secrets.VITE_SENTRY_DSN }}
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
