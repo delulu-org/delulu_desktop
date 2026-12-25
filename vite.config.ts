@@ -16,7 +16,7 @@ export default defineConfig(async () => ({
       ? [
           sentryVitePlugin({
             org: "delulu-7s",
-            project: "delulu",
+            project: "delulu-desktop",
             authToken: process.env.SENTRY_AUTH_TOKEN,
             release: { name: "delulu@1.0.0" },
             sourcemaps: { filesToDeleteAfterUpload: ["dist/**/*.map"] },

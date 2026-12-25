@@ -40,12 +40,10 @@ fn scrub_pii(input: &str) -> String {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let sentry_dsn = option_env!("DELULU_SENTRY_DSN")
-        .or(option_env!("VITE_SENTRY_DSN"))
         .filter(|s| !s.trim().is_empty())
         .map(str::to_string)
         .or_else(|| {
             std::env::var("DELULU_SENTRY_DSN")
-                .or_else(|_| std::env::var("VITE_SENTRY_DSN"))
                 .ok()
                 .filter(|s| !s.trim().is_empty())
         });
@@ -93,10 +91,21 @@ pub fn run() {
         )
         .with(tracing_subscriber::fmt::layer().with_writer(std::io::stderr))
         .with(sentry::integrations::tracing::layer().event_filter(|md| {
-            if md.target().starts_with("librqbit") {
+            let target = md.target();
+            if target.starts_with("librqbit")
+                || target.starts_with("tower_http")
+                || target.starts_with("hyper")
+                || target.starts_with("reqwest")
+                || target.starts_with("axum")
+            {
                 return sentry::integrations::tracing::EventFilter::Ignore;
             }
-            sentry::integrations::tracing::default_event_filter(md)
+            // Only capture ERRORs; drop INFO/WARN/DEBUG breadcrumbs so media titles never leak.
+            if *md.level() == tracing::Level::ERROR {
+                sentry::integrations::tracing::EventFilter::Event
+            } else {
+                sentry::integrations::tracing::EventFilter::Ignore
+            }
         }))
         .init();
 

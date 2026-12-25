@@ -14,7 +14,7 @@ fn main() {
                 }
                 if let Some((k, v)) = trimmed.split_once('=') {
                     let key = k.trim();
-                    if key == "VITE_SENTRY_DSN" || key == "DELULU_SENTRY_DSN" {
+                    if key == "DELULU_SENTRY_DSN" {
                         let val = v.trim().trim_matches('"').trim_matches('\'');
                         if !val.is_empty() {
                             println!("cargo:rustc-env=DELULU_SENTRY_DSN={val}");

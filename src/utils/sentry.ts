@@ -1,6 +1,6 @@
 import * as Sentry from '@sentry/react';
 
-const SENSITIVE_URL_PARTS = ['/auth/', '/pin', '/api-key', '/account'];
+const SENSITIVE_URL_PARTS = ['/auth/', '/pin', '/api-key', '/account', '/details/', '/player'];
 
 export function scrubSensitiveText(input: string): string {
     return input
