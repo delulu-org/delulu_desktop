@@ -1,16 +1,28 @@
 import { create } from 'zustand';
-import { delulu, type MetaSliceQueryItem } from '@delulu/shell';
+import {
+    delulu,
+    engineApi,
+    type MetaSliceQueryItem,
+    type PopcornmeterRating,
+    type TomatometerRating,
+} from '@delulu/shell';
 import { useAddonStore } from './useAddonStore';
 
 export interface MetaStore {
     // Session in-memory cache: persists across page changes until desktop client reboots
     ratings: Record<string, number | null>; // key: `${media_type}:${tmdb_id}`
+    tomatometer: Record<string, TomatometerRating | null>;
+    popcornmeter: Record<string, PopcornmeterRating | null>;
+    metacriticScores: Record<string, number | null>;
     trailers: Record<string, string[]>; // key: `${media_type}:${tmdb_id}`
     episodeRatings: Record<string, Record<number, number>>; // key: `${media_type}:${tmdb_id}:s${season}`
     imdbIds: Record<string, string | null>; // key: `${media_type}:${tmdb_id}`
 
     // Selectors
     getRating: (mediaType: string, id: number | string) => number | null | undefined;
+    getTomatometer: (mediaType: string, id: number | string) => TomatometerRating | null | undefined;
+    getPopcornmeter: (mediaType: string, id: number | string) => PopcornmeterRating | null | undefined;
+    getMetacriticScore: (mediaType: string, id: number | string) => number | null | undefined;
     getTrailers: (mediaType: string, id: number | string) => string[] | undefined;
     getEpisodeRating: (
         mediaType: string,
@@ -38,12 +50,27 @@ const getItemKey = (item: { media_type: string; tmdb_id: number; s?: number }): 
 
 export const useMetaStore = create<MetaStore>((set, get) => ({
     ratings: {},
+    tomatometer: {},
+    popcornmeter: {},
+    metacriticScores: {},
     trailers: {},
     episodeRatings: {},
     imdbIds: {},
 
     getRating: (mediaType, id) => {
         return get().ratings[`${mediaType}:${id}`];
+    },
+
+    getTomatometer: (mediaType, id) => {
+        return get().tomatometer[`${mediaType}:${id}`];
+    },
+
+    getPopcornmeter: (mediaType, id) => {
+        return get().popcornmeter[`${mediaType}:${id}`];
+    },
+
+    getMetacriticScore: (mediaType, id) => {
+        return get().metacriticScores[`${mediaType}:${id}`];
     },
 
     getTrailers: (mediaType, id) => {
@@ -91,12 +118,18 @@ export const useMetaStore = create<MetaStore>((set, get) => ({
             const res = await delulu.core.meta.getRatings(missing);
             if (res && res.results) {
                 const newRatings: Record<string, number | null> = {};
+                const newTomatometer: Record<string, TomatometerRating | null> = {};
+                const newPopcornmeter: Record<string, PopcornmeterRating | null> = {};
+                const newMetacritic: Record<string, number | null> = {};
                 const newEpRatings: Record<string, Record<number, number>> = {};
                 const newImdbIds: Record<string, string | null> = {};
 
                 for (const r of res.results) {
                     const titleKey = `${r.media_type}:${r.tmdb_id}`;
                     newRatings[titleKey] = r.overall_imdb_rating ?? null;
+                    newTomatometer[titleKey] = r.tomatometer ?? null;
+                    newPopcornmeter[titleKey] = r.popcornmeter ?? null;
+                    newMetacritic[titleKey] = r.metacritic_score ?? null;
                     if (r.imdb_id) newImdbIds[titleKey] = r.imdb_id;
 
                     if (r.s !== null && r.s !== undefined && r.episode_imdb_ratings) {
@@ -107,6 +140,9 @@ export const useMetaStore = create<MetaStore>((set, get) => ({
 
                 set((state) => ({
                     ratings: { ...state.ratings, ...newRatings },
+                    tomatometer: { ...state.tomatometer, ...newTomatometer },
+                    popcornmeter: { ...state.popcornmeter, ...newPopcornmeter },
+                    metacriticScores: { ...state.metacriticScores, ...newMetacritic },
                     episodeRatings: { ...state.episodeRatings, ...newEpRatings },
                     imdbIds: { ...state.imdbIds, ...newImdbIds },
                 }));
@@ -119,44 +155,57 @@ export const useMetaStore = create<MetaStore>((set, get) => ({
     },
 
     fetchTrailers: async (items: MetaSliceQueryItem[]) => {
-        if (!items || items.length === 0) return {};
-        if (!useAddonStore.getState().hasMetaAddon()) return {};
+        if (!items || items.length === 0) return get().trailers;
 
         const currentTrailers = get().trailers;
+        const missing = items
+            .slice(0, 5)
+            .filter((item) => {
+                const key = `${item.media_type}:${item.tmdb_id}`;
+                return currentTrailers[key] === undefined && !inFlightTrailerKeys.has(key);
+            });
 
-        const missing = items.filter((item) => {
-            const key = `${item.media_type}:${item.tmdb_id}`;
-            return currentTrailers[key] === undefined && !inFlightTrailerKeys.has(key);
-        });
+        if (missing.length === 0) return get().trailers;
+        missing.forEach((item) => inFlightTrailerKeys.add(`${item.media_type}:${item.tmdb_id}`));
 
-        if (missing.length > 0) {
-            missing.forEach((item) => inFlightTrailerKeys.add(`${item.media_type}:${item.tmdb_id}`));
+        try {
+            const keyResults = await engineApi.getTrailerKeys(missing);
+            const ytIds: string[] = [];
+            const ytToTitleKeys = new Map<string, string[]>();
 
-            try {
-                const res = await delulu.core.meta.getTrailers(missing);
-                if (res && res.results) {
-                    const newTrailers: Record<string, string[]> = {};
-                    for (const r of res.results) {
-                        newTrailers[`${r.media_type}:${r.tmdb_id}`] = r.trailers || [];
+            for (const kr of keyResults) {
+                const titleKey = `${kr.media_type}:${kr.tmdb_id}`;
+                if (kr.video_id) {
+                    if (!ytToTitleKeys.has(kr.video_id)) {
+                        ytIds.push(kr.video_id);
+                        ytToTitleKeys.set(kr.video_id, []);
                     }
-
-                    // For any requested items not returned, mark empty array to prevent loops
-                    for (const m of missing) {
-                        const k = `${m.media_type}:${m.tmdb_id}`;
-                        if (newTrailers[k] === undefined) {
-                            newTrailers[k] = [];
-                        }
-                    }
-
-                    set((state) => ({
-                        trailers: { ...state.trailers, ...newTrailers },
-                    }));
+                    ytToTitleKeys.get(kr.video_id)!.push(titleKey);
                 }
-            } catch (err) {
-                console.warn('[useMetaStore] fetchTrailers failed:', err);
-            } finally {
-                missing.forEach((item) => inFlightTrailerKeys.delete(`${item.media_type}:${item.tmdb_id}`));
             }
+
+            const newTrailers: Record<string, string[]> = {};
+            for (const item of missing) {
+                newTrailers[`${item.media_type}:${item.tmdb_id}`] = [];
+            }
+
+            if (ytIds.length > 0) {
+                const resolved = await delulu.core.trailer.resolve(ytIds);
+                for (const res of resolved?.results || []) {
+                    if (!res.url) continue;
+                    for (const titleKey of ytToTitleKeys.get(res.video_id) || []) {
+                        newTrailers[titleKey] = [res.url];
+                    }
+                }
+            }
+
+            set((state) => ({
+                trailers: { ...state.trailers, ...newTrailers },
+            }));
+        } catch (err) {
+            console.warn('[useMetaStore] fetchTrailers failed:', err);
+        } finally {
+            missing.forEach((item) => inFlightTrailerKeys.delete(`${item.media_type}:${item.tmdb_id}`));
         }
 
         return get().trailers;
@@ -165,6 +214,14 @@ export const useMetaStore = create<MetaStore>((set, get) => ({
     clearMetaStore: () => {
         inFlightRatingKeys.clear();
         inFlightTrailerKeys.clear();
-        set({ ratings: {}, trailers: {}, episodeRatings: {}, imdbIds: {} });
+        set({
+            ratings: {},
+            tomatometer: {},
+            popcornmeter: {},
+            metacriticScores: {},
+            trailers: {},
+            episodeRatings: {},
+            imdbIds: {},
+        });
     },
 }));

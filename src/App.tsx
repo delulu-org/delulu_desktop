@@ -75,6 +75,41 @@ function AppShell() {
         };
     }, [navigate]);
 
+    useEffect(() => {
+        let unlisten: (() => void) | undefined;
+        let cancelled = false;
+
+        const openAddonInstall = (manifestUrl: string) => {
+            navigate(`/addons?install=${encodeURIComponent(manifestUrl)}`);
+        };
+
+        deeplinkApi
+            .takePendingAddonInstall()
+            .then((pending) => {
+                if (pending?.manifest_url) {
+                    openAddonInstall(pending.manifest_url);
+                }
+            })
+            .catch(() => {});
+
+        deeplinkApi
+            .onAddonInstall((payload) => {
+                if (!cancelled && payload?.manifest_url) {
+                    openAddonInstall(payload.manifest_url);
+                }
+            })
+            .then((fn) => {
+                if (cancelled) fn();
+                else unlisten = fn;
+            })
+            .catch(() => {});
+
+        return () => {
+            cancelled = true;
+            if (unlisten) unlisten();
+        };
+    }, [navigate]);
+
     const isDetailsPage = location.pathname.startsWith('/details/') || location.pathname.startsWith('/person/');
     const isLeftNavActive = uiMode === 'left-aligned' && !isDetailsPage;
 
@@ -219,12 +254,19 @@ export default function App() {
             .catch((err) => console.warn('[Delulu Shell] Failed to drain pending auth callback:', err));
 
         // 2. Live events (while the app is up and any page is mounted).
+        let cancelled = false;
         let unlisten: (() => void) | undefined;
         deeplinkApi.onAuthCallback((payload) => deliver(payload))
-            .then((fn) => { unlisten = fn; })
+            .then((fn) => {
+                if (cancelled) fn();
+                else unlisten = fn;
+            })
             .catch((err) => console.warn('[Delulu Shell] Failed to subscribe to deep-link events:', err));
 
-        return () => { unlisten?.(); };
+        return () => {
+            cancelled = true;
+            unlisten?.();
+        };
     }, []);
 
     useEffect(() => {

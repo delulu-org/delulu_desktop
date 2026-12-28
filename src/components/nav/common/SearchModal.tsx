@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Film, Tv, User } from 'lucide-react';
+import { Film, Tv, User, X } from 'lucide-react';
 import { engineApi, type SearchCard } from '@delulu/shell';
 import { useActiveProfileStore } from '../../../store/useActiveProfileStore';
 import { useSearchStore, type RecentSearchItem, type SearchFilterType } from '../../../store/useSearchStore';
@@ -13,6 +13,7 @@ interface SearchModalProps {
 
 const EMPTY_RECENT: RecentSearchItem[] = [];
 const EMPTY_QUERIES: string[] = [];
+const EMPTY_QUERY_TIMES: Record<string, number> = {};
 
 function PosterThumb({ src, alt, mediaType }: { src: string | null; alt: string; mediaType: 'movie' | 'tv' | 'person' }) {
     const [failed, setFailed] = useState(false);
@@ -47,8 +48,11 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
     const activeProfileId = useActiveProfileStore((s) => s.activeProfile?.id ?? 'default');
     const recentSearches = useSearchStore((s) => s.recentByProfile[activeProfileId] ?? EMPTY_RECENT);
     const recentQueries = useSearchStore((s) => s.queriesByProfile[activeProfileId] ?? EMPTY_QUERIES);
+    const queryTimes = useSearchStore((s) => s.queryTimesByProfile[activeProfileId] ?? EMPTY_QUERY_TIMES);
     const addRecentItem = useSearchStore((s) => s.addRecentItem);
+    const removeRecentItem = useSearchStore((s) => s.removeRecentItem);
     const addRecentQuery = useSearchStore((s) => s.addRecentQuery);
+    const removeRecentQuery = useSearchStore((s) => s.removeRecentQuery);
     const clearHistory = useSearchStore((s) => s.clearHistory);
 
     useEffect(() => {
@@ -128,6 +132,12 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
     };
 
     const handleRecentClick = (item: RecentSearchItem) => {
+        addRecentItem({
+            id: item.id,
+            title: item.title,
+            media_type: item.mediaType,
+            poster_path: item.posterPath,
+        } as SearchCard);
         if (item.mediaType === 'person') {
             navigate(`/person/${item.id}`);
         } else {
@@ -271,57 +281,90 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
                                     <span className="sm-section-label">Recent</span>
                                     <button className="sm-clear-btn" onClick={handleClearRecent}>Clear</button>
                                 </div>
-                                {recentQueries.map((q) => (
-                                    <div
-                                        key={`query-${q}`}
-                                        className="sm-result-item"
-                                        onClick={() => {
-                                            navigate(`/search?q=${encodeURIComponent(q)}&type=${filter}`);
-                                            onClose();
-                                            setQuery('');
-                                        }}
-                                    >
-                                        <div className="sm-result-poster sm-result-placeholder">
-                                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-                                                <circle cx="11" cy="11" r="7" />
-                                                <path d="M16.5 16.5L21 21" />
-                                            </svg>
-                                        </div>
-                                        <div className="sm-result-info">
-                                            <span className="sm-result-title">{q}</span>
-                                            <span className="sm-result-type">Search</span>
-                                        </div>
-                                        <svg className="sm-result-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-                                            <path d="M9 18l6-6-6-6" />
-                                        </svg>
-                                    </div>
-                                ))}
-                                {recentSearches.map((item) => (
-                                    <div
-                                        key={`recent-${item.id}-${item.mediaType}`}
-                                        className="sm-result-item"
-                                        onClick={() => handleRecentClick(item)}
-                                    >
-                                        <PosterThumb
-                                            src={item.posterPath}
-                                            alt={item.title}
-                                            mediaType={item.mediaType}
-                                        />
-                                        <div className="sm-result-info">
-                                            <span className="sm-result-title">{item.title}</span>
-                                            <span className="sm-result-type">
-                                                {item.mediaType === 'movie'
-                                                    ? 'Movie'
-                                                    : item.mediaType === 'person'
-                                                      ? 'Person'
-                                                      : 'TV Show'}
-                                            </span>
-                                        </div>
-                                        <svg className="sm-result-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
-                                            <path d="M9 18l6-6-6-6" />
-                                        </svg>
-                                    </div>
-                                ))}
+                                {[
+                                    ...recentQueries.map((q, idx) => ({
+                                        kind: 'query' as const,
+                                        q,
+                                        ts: queryTimes[q] ?? -idx,
+                                    })),
+                                    ...recentSearches.map((item, idx) => ({
+                                        kind: 'item' as const,
+                                        item,
+                                        ts: item.updatedAt ?? -1000 - idx,
+                                    })),
+                                ]
+                                    .sort((a, b) => b.ts - a.ts)
+                                    .map((entry) =>
+                                        entry.kind === 'query' ? (
+                                            <div
+                                                key={`query-${entry.q}`}
+                                                className="sm-result-item"
+                                                onClick={() => {
+                                                    addRecentQuery(entry.q);
+                                                    navigate(`/search?q=${encodeURIComponent(entry.q)}&type=${filter}`);
+                                                    onClose();
+                                                    setQuery('');
+                                                }}
+                                            >
+                                                <div className="sm-result-poster sm-result-placeholder">
+                                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+                                                        <circle cx="11" cy="11" r="7" />
+                                                        <path d="M16.5 16.5L21 21" />
+                                                    </svg>
+                                                </div>
+                                                <div className="sm-result-info">
+                                                    <span className="sm-result-title">{entry.q}</span>
+                                                    <span className="sm-result-type">Search</span>
+                                                </div>
+                                                <button
+                                                    type="button"
+                                                    className="sm-recent-remove"
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        removeRecentQuery(entry.q);
+                                                    }}
+                                                    aria-label={`Remove ${entry.q}`}
+                                                    title="Remove"
+                                                >
+                                                    <X size={14} />
+                                                </button>
+                                            </div>
+                                        ) : (
+                                            <div
+                                                key={`recent-${entry.item.id}-${entry.item.mediaType}`}
+                                                className="sm-result-item"
+                                                onClick={() => handleRecentClick(entry.item)}
+                                            >
+                                                <PosterThumb
+                                                    src={entry.item.posterPath}
+                                                    alt={entry.item.title}
+                                                    mediaType={entry.item.mediaType}
+                                                />
+                                                <div className="sm-result-info">
+                                                    <span className="sm-result-title">{entry.item.title}</span>
+                                                    <span className="sm-result-type">
+                                                        {entry.item.mediaType === 'movie'
+                                                            ? 'Movie'
+                                                            : entry.item.mediaType === 'person'
+                                                              ? 'Person'
+                                                              : 'TV Show'}
+                                                    </span>
+                                                </div>
+                                                <button
+                                                    type="button"
+                                                    className="sm-recent-remove"
+                                                    onClick={(e) => {
+                                                        e.stopPropagation();
+                                                        removeRecentItem(entry.item.id, entry.item.mediaType);
+                                                    }}
+                                                    aria-label={`Remove ${entry.item.title}`}
+                                                    title="Remove"
+                                                >
+                                                    <X size={14} />
+                                                </button>
+                                            </div>
+                                        )
+                                    )}
                             </div>
                         )}
                         {showIdleState && (

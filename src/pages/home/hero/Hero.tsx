@@ -1,8 +1,9 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
+import Hls from 'hls.js';
 import { Volume2, VolumeX } from 'lucide-react';
 import { type HeroItem, type MetaSliceQueryItem } from '@delulu/shell';
-import { TMDbRating, ImdbRating, SkeletonHero, MediaLogo } from '../../../common_comps';
+import { RatingBadges, SkeletonHero, MediaLogo } from '../../../common_comps';
 import { useAddonStore } from '../../../store/useAddonStore';
 import { useMetaStore } from '../../../store/useMetaStore';
 import { useSettingsStore } from '../../../store/useSettingsStore';
@@ -46,7 +47,13 @@ export function Hero({ items, autoPlayInterval = 8000, isLoading = false }: Hero
 
     const cachedTrailers = useMetaStore((s) => (activeItem ? s.getTrailers(activeItem.media_type, activeItem.id) : undefined));
     const rawImdbRating = useMetaStore((s) => (activeItem ? s.getRating(activeItem.media_type, activeItem.id) : null));
+    const rawTomatometer = useMetaStore((s) => (activeItem ? s.getTomatometer(activeItem.media_type, activeItem.id) : null));
+    const rawPopcornmeter = useMetaStore((s) => (activeItem ? s.getPopcornmeter(activeItem.media_type, activeItem.id) : null));
+    const rawMetacritic = useMetaStore((s) => (activeItem ? s.getMetacriticScore(activeItem.media_type, activeItem.id) : null));
     const imdbRating = hasMeta ? (rawImdbRating ?? null) : null;
+    const tomatometer = hasMeta ? (rawTomatometer ?? null) : null;
+    const popcornmeter = hasMeta ? (rawPopcornmeter ?? null) : null;
+    const metacriticScore = hasMeta ? (rawMetacritic ?? null) : null;
 
     const initialItem = items[currentIndex];
 
@@ -89,13 +96,15 @@ export function Hero({ items, autoPlayInterval = 8000, isLoading = false }: Hero
 
     // ── Visibility Observer ────────────────────────────────────────────────────
     useEffect(() => {
+        const el = containerRef.current;
+        if (!el) return;
         const observer = new IntersectionObserver(
-            ([entry]) => setIsVisible(entry.isIntersecting || entry.intersectionRatio >= 0.1),
-            { threshold: [0, 0.1, 0.5, 1.0] }
+            ([entry]) => setIsVisible(entry.isIntersecting && entry.intersectionRatio >= 0.15),
+            { threshold: [0, 0.15, 0.5] }
         );
-        if (containerRef.current) observer.observe(containerRef.current);
+        observer.observe(el);
         return () => observer.disconnect();
-    }, []);
+    }, [isLoading, Boolean(activeItem)]);
 
     const clearTrailerReveal = () => {
         if (trailerRevealTimeoutRef.current) {
@@ -145,10 +154,48 @@ export function Hero({ items, autoPlayInterval = 8000, isLoading = false }: Hero
         advanceToNextTrailerCandidate();
     };
 
+    // Attach HLS.js (for .m3u8) or direct src to the background trailer <video>
     useEffect(() => {
-        if (isVisible && trailerUrl) {
+        const video = videoRef.current;
+        if (!video || !trailerUrl || isTransitioning) return;
+
+        let hls: Hls | null = null;
+        if (trailerUrl.includes('.m3u8') && Hls.isSupported()) {
+            hls = new Hls({
+                enableWorker: true,
+                capLevelToPlayerSize: true,
+                maxBufferLength: 15,
+                maxMaxBufferLength: 30,
+                backBufferLength: 5,
+                maxBufferSize: 25 * 1000 * 1000,
+            });
+            hls.loadSource(trailerUrl);
+            hls.attachMedia(video);
+            hls.on(Hls.Events.ERROR, (_evt, data) => {
+                if (data.fatal) {
+                    console.warn('[Hero] HLS fatal error:', data.type, data.details);
+                    advanceToNextTrailerCandidate();
+                }
+            });
+        } else {
+            video.src = trailerUrl;
+        }
+
+        return () => {
+            if (hls) {
+                hls.destroy();
+            } else {
+                video.removeAttribute('src');
+                video.load();
+            }
+        };
+    }, [trailerUrl, isTransitioning]);
+
+    useEffect(() => {
+        const shouldPlay = isVisible && !(pauseWhenMinimized && isMinimized);
+        if (shouldPlay && trailerUrl) {
             startPlayback(videoRef.current);
-        } else if (!isVisible && videoRef.current) {
+        } else if (videoRef.current) {
             videoRef.current.pause();
         }
     }, [isVisible, trailerUrl, isTransitioning, isMinimized, pauseWhenMinimized]);
@@ -202,9 +249,9 @@ export function Hero({ items, autoPlayInterval = 8000, isLoading = false }: Hero
         }
     }, [activeIndex, activeItem, cachedTrailers]);
 
-    // ── Sequential Meta Pipeline: Trailers first, then Ratings ─────────────────
+    // ── Sequential Meta Pipeline: Trailers + Ratings ─────────────────────────
     useEffect(() => {
-        if (!hasMeta || !items || items.length === 0) return;
+        if (!items || items.length === 0) return;
 
         const heroSlice = items.slice(0, 5);
         const queryItems: MetaSliceQueryItem[] = heroSlice.map((item) => ({
@@ -212,19 +259,11 @@ export function Hero({ items, autoPlayInterval = 8000, isLoading = false }: Hero
             tmdb_id: item.id,
         }));
 
-        (async () => {
-            await useMetaStore.getState().fetchTrailers(queryItems);
-            await useMetaStore.getState().fetchRatings(queryItems);
-        })();
-    }, [items, hasMeta]);
-
-    // Clear meta if addons disabled
-    useEffect(() => {
-        if (!hasMeta) {
-            setTrailerUrl(null);
-            setShowTrailer(false);
+        void useMetaStore.getState().fetchTrailers(queryItems);
+        if (hasMeta) {
+            void useMetaStore.getState().fetchRatings(queryItems);
         }
-    }, [hasMeta]);
+    }, [items, hasMeta]);
 
     // ── Trailer auto-advance timer ─────────────────────────────────────────────
     useEffect(() => {
@@ -303,8 +342,15 @@ export function Hero({ items, autoPlayInterval = 8000, isLoading = false }: Hero
             if (titleIntervalRef.current) clearInterval(titleIntervalRef.current);
             if (overviewIntervalRef.current) clearInterval(overviewIntervalRef.current);
             if (revealTimeoutRef.current) clearTimeout(revealTimeoutRef.current);
+            if (typingUnlockTimeoutRef.current) clearTimeout(typingUnlockTimeoutRef.current);
         };
     }, [activeIndex, activeItem]);
+
+    useEffect(() => {
+        return () => {
+            if (transitionTimeoutRef.current) clearTimeout(transitionTimeoutRef.current);
+        };
+    }, []);
 
     // ── Slide transition ──────────────────────────────────────────────────────
     const startSlideTransition = (target: 'next' | 'prev' | number) => {
@@ -397,7 +443,6 @@ export function Hero({ items, autoPlayInterval = 8000, isLoading = false }: Hero
                         ref={videoRef}
                         key={trailerUrl}
                         className="hero-trailer-video"
-                        src={trailerUrl ?? undefined}
                         autoPlay={isVisible && !(pauseWhenMinimized && isMinimized)}
                         muted={isMuted}
                         loop
@@ -426,18 +471,17 @@ export function Hero({ items, autoPlayInterval = 8000, isLoading = false }: Hero
                 />
 
                 <div className="hero-meta">
-                    {activeItem.rating != null && activeItem.rating > 0 && (
-                        <>
-                            <TMDbRating rating={activeItem.rating} className="hero-tmdb-rating" />
-                            <span className="hero-meta-dot" />
-                        </>
-                    )}
-                    {imdbRating != null && imdbRating > 0 && (
-                        <>
-                            <ImdbRating rating={imdbRating} className="hero-imdb-rating" />
-                            <span className="hero-meta-dot" />
-                        </>
-                    )}
+                    <RatingBadges
+                        tmdb={activeItem.rating}
+                        imdb={imdbRating}
+                        tomatometer={tomatometer}
+                        popcornmeter={popcornmeter}
+                        metacritic={metacriticScore}
+                        dotClassName="hero-meta-dot"
+                        trailingDot={Boolean(activeItem.release_year || activeItem.media_type)}
+                        tmdbClassName="hero-tmdb-rating"
+                        imdbClassName="hero-imdb-rating"
+                    />
                     {activeItem.release_year && (
                         <>
                             <span className="hero-year">{activeItem.release_year}</span>

@@ -1,4 +1,4 @@
-export { BackButton } from './BackButton';
+export { BackButton } from '../../../../common_comps/buttons/BackButton';
 export { DetailPlayBtn } from './DetailPlayBtn';
 export { DetailTrailerBtn } from './DetailTrailerBtn';
 export { DetailWatchlistBtn } from './DetailWatchlistBtn';

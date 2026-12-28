@@ -3,7 +3,7 @@ import { CheckCheck } from 'lucide-react';
 import { engineApi, type SeasonItem, type EpisodeItem } from '@delulu/shell';
 import { useMetaStore } from '../../../../store/useMetaStore';
 import { useWatchingStore } from '../../../../store/useWatchingStore';
-import { resolveTvTargetEpisode } from '../../../../utils/continueWatching';
+import { isAirDateReleased, resolveTvTargetEpisode } from '../../../../utils/continueWatching';
 import { SeasonDropdown } from './SeasonDropdown';
 import { EpisodeCard, isEpisodeAired } from './EpisodeCard';
 import { EpisodeSearch } from './EpisodeSearch';
@@ -12,6 +12,7 @@ import './EpisodeSection.css';
 export interface EpisodeSectionProps {
     tvId: number;
     seasons: SeasonItem[];
+    fallbackImage?: string | null;
     onEpisodeSelect?: (seasonNumber: number, episodeNumber: number, episodeName?: string) => void;
     onSeasonChange?: (seasonNumber: number) => void;
     initialSeason?: number;
@@ -24,6 +25,7 @@ const globalEpisodeCache = new Map<string, EpisodeItem[]>();
 export const EpisodeSection: React.FC<EpisodeSectionProps> = ({
     tvId,
     seasons,
+    fallbackImage,
     onEpisodeSelect,
     onSeasonChange,
     initialSeason,
@@ -46,14 +48,14 @@ export const EpisodeSection: React.FC<EpisodeSectionProps> = ({
     const cwItem = useWatchingStore((s) => s.items.find((i) => i.media_type === 'tv' && i.id === tvId));
     const metaStatus = useWatchingStore((s) => s.watchedMeta.get(`tv:${tvId}`));
 
-    const resolvedTarget = useMemo(
+    const initialTarget = useMemo(
         () => resolveTvTargetEpisode(validSeasons, cwItem, metaStatus?.watched),
         [validSeasons, cwItem, metaStatus?.watched]
     );
 
     const getPersistedSeason = (): number => {
         if (initialSeason !== undefined && initialSeason > 0) return initialSeason;
-        if (resolvedTarget.season > 0) return resolvedTarget.season;
+        if (initialTarget.season > 0) return initialTarget.season;
         try {
             const saved = sessionStorage.getItem(`delulu-season-${tvId}`);
             if (saved) {
@@ -68,7 +70,7 @@ export const EpisodeSection: React.FC<EpisodeSectionProps> = ({
 
     const getPersistedEpisode = (): number | null => {
         if (initialEpisode !== undefined) return initialEpisode;
-        if (resolvedTarget.episode !== null) return resolvedTarget.episode;
+        if (initialTarget.episode !== null) return initialTarget.episode;
         try {
             const saved = sessionStorage.getItem(`delulu-episode-${tvId}`);
             if (saved) return parseInt(saved, 10);
@@ -83,6 +85,18 @@ export const EpisodeSection: React.FC<EpisodeSectionProps> = ({
     const userInteractedRef = React.useRef(false);
     const episodesListRef = React.useRef<HTMLDivElement | null>(null);
     const [searchQuery, setSearchQuery] = useState('');
+
+    const seasonRatings = useMetaStore((s) => s.getSeasonEpisodeRatings('tv', tvId, selectedSeason));
+
+    const initialCacheKey = `${tvId}:s${selectedSeason}`;
+    const [episodes, setEpisodes] = useState<EpisodeItem[]>(() => globalEpisodeCache.get(initialCacheKey) || []);
+    const [isLoading, setIsLoading] = useState(() => !globalEpisodeCache.has(initialCacheKey));
+    const [error, setError] = useState<string | null>(null);
+
+    const resolvedTarget = useMemo(
+        () => resolveTvTargetEpisode(validSeasons, cwItem, metaStatus?.watched, episodes),
+        [validSeasons, cwItem, metaStatus?.watched, episodes]
+    );
 
     // Sync auto-focused season/episode when Continue Watching or Watched Meta loads,
     // unless the user has already manually picked a season/episode.
@@ -112,19 +126,12 @@ export const EpisodeSection: React.FC<EpisodeSectionProps> = ({
         }
     }, [tvId, selectedSeason, selectedEpisode]);
 
-    const seasonRatings = useMetaStore((s) => s.getSeasonEpisodeRatings('tv', tvId, selectedSeason));
-
-    const initialCacheKey = `${tvId}:s${selectedSeason}`;
-    const [episodes, setEpisodes] = useState<EpisodeItem[]>(() => globalEpisodeCache.get(initialCacheKey) || []);
-    const [isLoading, setIsLoading] = useState(() => !globalEpisodeCache.has(initialCacheKey));
-    const [error, setError] = useState<string | null>(null);
-
     // Scroll the focused episode card into view once episodes finish loading
     useEffect(() => {
         if (isLoading || selectedEpisode === null || !episodesListRef.current) return;
         const idx = episodes.findIndex((ep) => ep.episode_number === selectedEpisode);
         const selectedEl = idx >= 0 ? episodesListRef.current.children[idx] : null;
-        if (selectedEl instanceof HTMLElement) {
+        if (selectedEl instanceof HTMLElement && isAirDateReleased(episodes[idx].air_date)) {
             selectedEl.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
         }
     }, [isLoading, selectedSeason, selectedEpisode, episodes]);
@@ -522,6 +529,7 @@ export const EpisodeSection: React.FC<EpisodeSectionProps> = ({
                         <EpisodeCard
                             key={episode.id || episode.episode_number}
                             episode={episode}
+                            fallbackImage={fallbackImage}
                             isSelected={selectedEpisode === episode.episode_number}
                             onClick={handleEpisodeClick}
                             imdbRating={seasonRatings?.[episode.episode_number]}

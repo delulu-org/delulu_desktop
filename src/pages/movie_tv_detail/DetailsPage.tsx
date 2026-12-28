@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { engineApi, type DetailsPayload } from '@delulu/shell';
+import { delulu, engineApi, type DetailsPayload } from '@delulu/shell';
 import { useMetaStore } from '../../store/useMetaStore';
 import { usePlayerStore } from '../../store/usePlayerStore';
 import { useStreamStore } from '../../store/useStreamStore';
@@ -44,10 +44,10 @@ export const DetailsPage: React.FC = () => {
             return;
         }
 
-        // Only show skeleton on first visit when not already in memory
-        if (!detailsMemoryCache.has(cacheKey)) {
-            setIsLoading(true);
-        }
+        // Sync immediately on route change so the previous title never flashes
+        const cachedItem = detailsMemoryCache.get(cacheKey);
+        setDetails(cachedItem || null);
+        setIsLoading(!cachedItem);
         setError(null);
 
         (async () => {
@@ -87,18 +87,50 @@ export const DetailsPage: React.FC = () => {
         details ? s.watchedMeta.get(`${details.media_type}:${details.id}`) : undefined
     );
 
+    const [upNextSeasonEps, setUpNextSeasonEps] = React.useState<
+        Array<{ episode_number: number; air_date?: string | null }>
+    >([]);
+
+    const validSeasons = React.useMemo(
+        () => (details?.seasons || []).filter((s) => s.season_number > 0 && s.episode_count > 0),
+        [details?.seasons]
+    );
+
+    const rawTarget = React.useMemo(() => {
+        if (!details || details.media_type !== 'tv') return null;
+        return resolveTvTargetEpisode(validSeasons, cwItem, watchedMeta?.watched);
+    }, [details, validSeasons, cwItem, watchedMeta?.watched]);
+
+    useEffect(() => {
+        if (!details || details.media_type !== 'tv' || rawTarget?.mode !== 'up_next' || rawTarget.season <= 0) {
+            setUpNextSeasonEps([]);
+            return;
+        }
+        let cancelled = false;
+        engineApi
+            .getTvSeasonEpisodes(details.id, rawTarget.season)
+            .then((eps) => {
+                if (!cancelled) setUpNextSeasonEps(eps);
+            })
+            .catch(() => {
+                if (!cancelled) setUpNextSeasonEps([]);
+            });
+        return () => {
+            cancelled = true;
+        };
+    }, [details, rawTarget?.mode, rawTarget?.season]);
+
     const playLabel = React.useMemo(() => {
         if (!details) return 'Play';
         if (details.media_type === 'movie') {
             return cwItem && !cwItem.isNextUp ? 'Resume' : 'Play';
         }
-        const validSeasons = (details.seasons || []).filter((s) => s.season_number > 0 && s.episode_count > 0);
-        const target = resolveTvTargetEpisode(validSeasons, cwItem, watchedMeta?.watched);
+        const target = resolveTvTargetEpisode(validSeasons, cwItem, watchedMeta?.watched, upNextSeasonEps);
         const ep = target.episode ?? 1;
         if (target.mode === 'resume') return `Resume S${target.season} E${ep}`;
         if (target.mode === 'up_next') return `Up Next S${target.season} E${ep}`;
         return `Play S${target.season} E${ep}`;
-    }, [details, cwItem, watchedMeta?.watched]);
+    }, [details, validSeasons, cwItem, watchedMeta?.watched, upNextSeasonEps]);
 
     const handleBack = () => {
         if (window.history.length > 1) {
@@ -145,24 +177,17 @@ export const DetailsPage: React.FC = () => {
         });
     };
 
-    const handleTrailer = () => {
+    const handleTrailerSelect = (video: { key: string; name: string }) => {
         if (!details) return;
-        const key = `${details.media_type}:${details.id}`;
 
         usePlayerStore.getState().playTrailer({
-            title: details.title,
+            title: `${details.title} — ${video.name}`,
             posterPath: details.poster_path,
             backdropPath: details.backdrop_path,
             logoUrl: details.logo_url,
             fetchUrl: async () => {
-                let trailerUrls = useMetaStore.getState().trailers[key];
-                if (!trailerUrls || trailerUrls.length === 0) {
-                    const fetched = await useMetaStore.getState().fetchTrailers([
-                        { media_type: details.media_type, tmdb_id: details.id },
-                    ]);
-                    trailerUrls = fetched[key] || [];
-                }
-                return trailerUrls?.[0] || null;
+                const res = await delulu.core.trailer.resolve([video.key]);
+                return res?.results?.[0]?.url ?? null;
             },
         });
     };
@@ -207,7 +232,7 @@ export const DetailsPage: React.FC = () => {
                         details={details}
                         onPlay={handlePlay}
                         playLabel={playLabel}
-                        onTrailer={handleTrailer}
+                        onTrailerSelect={handleTrailerSelect}
                         onToggleWatched={handleToggleWatched}
                         onEpisodeSelect={handleEpisodeSelect}
                     />

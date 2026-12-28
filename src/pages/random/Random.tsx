@@ -7,7 +7,7 @@ import { engineApi } from '@delulu/shell';
 import { useLibraryStore } from '../../store/useLibraryStore';
 import { useWatchingStore } from '../../store/useWatchingStore';
 import { useMetaStore } from '../../store/useMetaStore';
-import { CardBookmarkBtn, CardFavoriteBtn, CardWatchedBtn, TMDbRating, ImdbRating, MediaLogo } from '../../common_comps';
+import { CardBookmarkBtn, CardFavoriteBtn, CardWatchedBtn, RatingBadges, MediaLogo } from '../../common_comps';
 import './Random.css';
 
 interface SelectedMedia {
@@ -31,6 +31,9 @@ export function Random() {
     const [selectedMedia, setSelectedMedia] = useState<SelectedMedia | null>(null);
 
     const imdbRating = useMetaStore((s) => (selectedMedia ? s.getRating(selectedMedia.type, selectedMedia.id) : null));
+    const tomatometer = useMetaStore((s) => (selectedMedia ? s.getTomatometer(selectedMedia.type, selectedMedia.id) : null));
+    const popcornmeter = useMetaStore((s) => (selectedMedia ? s.getPopcornmeter(selectedMedia.type, selectedMedia.id) : null));
+    const metacriticScore = useMetaStore((s) => (selectedMedia ? s.getMetacriticScore(selectedMedia.type, selectedMedia.id) : null));
 
     const itemKey = selectedMedia ? `${selectedMedia.type}:${selectedMedia.id}` : '';
     const isWatchlist = useLibraryStore((s) => (itemKey ? s.watchlistIds.has(itemKey) : false));
@@ -294,12 +297,13 @@ export function Random() {
                                 )}
 
                                 <div className="random-modal-meta">
-                                    {selectedMedia.rating != null && selectedMedia.rating > 0 ? (
-                                        <TMDbRating rating={selectedMedia.rating} />
-                                    ) : null}
-                                    {imdbRating != null && imdbRating > 0 ? (
-                                        <ImdbRating rating={imdbRating} />
-                                    ) : null}
+                                    <RatingBadges
+                                        tmdb={selectedMedia.rating}
+                                        imdb={imdbRating}
+                                        tomatometer={tomatometer}
+                                        popcornmeter={popcornmeter}
+                                        metacritic={metacriticScore}
+                                    />
                                     {selectedMedia.release_year && (
                                         <>
                                             <span className="random-modal-dot" />

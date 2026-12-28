@@ -186,9 +186,19 @@ export interface TvTargetResolution {
 export function resolveTvTargetEpisode(
     validSeasons: ReadonlyArray<{ season_number: number; episode_count: number }>,
     cwItem?: { isNextUp?: boolean; season_number?: number; episode_number?: number } | null,
-    watched?: { seasons?: number[]; episodes?: Record<string, number[]> } | null
+    watched?: { seasons?: number[]; episodes?: Record<string, number[]> } | null,
+    seasonEpisodes?: ReadonlyArray<{ episode_number: number; air_date?: string | null }>
 ): TvTargetResolution {
+    const firstSeason = validSeasons.find((s) => s.season_number > 0) || validSeasons[0];
+    const isCandidateReleased = (epNumber: number) => {
+        const epMeta = seasonEpisodes?.find((ep) => ep.episode_number === epNumber);
+        return !epMeta || isAirDateReleased(epMeta.air_date);
+    };
+
     if (cwItem?.season_number && cwItem.season_number > 0 && cwItem.episode_number && cwItem.episode_number > 0) {
+        if (cwItem.isNextUp && !isCandidateReleased(cwItem.episode_number)) {
+            return { season: firstSeason?.season_number ?? 1, episode: null, mode: 'play' };
+        }
         return {
             season: cwItem.season_number,
             episode: cwItem.episode_number,
@@ -218,15 +228,19 @@ export function resolveTvTargetEpisode(
             const idx = validSeasons.findIndex((s) => s.season_number === maxS);
             const curSeason = idx >= 0 ? validSeasons[idx] : undefined;
             if (curSeason && maxE < curSeason.episode_count) {
-                return { season: maxS, episode: maxE + 1, mode: 'up_next' };
+                const nextEp = maxE + 1;
+                return isCandidateReleased(nextEp)
+                    ? { season: maxS, episode: nextEp, mode: 'up_next' }
+                    : { season: firstSeason?.season_number ?? 1, episode: null, mode: 'play' };
             }
             const nextSeason = idx >= 0 ? validSeasons[idx + 1] : undefined;
             if (nextSeason) {
-                return { season: nextSeason.season_number, episode: 1, mode: 'up_next' };
+                return isCandidateReleased(1)
+                    ? { season: nextSeason.season_number, episode: 1, mode: 'up_next' }
+                    : { season: firstSeason?.season_number ?? 1, episode: null, mode: 'play' };
             }
         }
     }
 
-    const firstSeason = validSeasons.find((s) => s.season_number > 0) || validSeasons[0];
     return { season: firstSeason?.season_number ?? 1, episode: null, mode: 'play' };
 }

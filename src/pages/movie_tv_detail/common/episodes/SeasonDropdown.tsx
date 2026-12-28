@@ -97,7 +97,7 @@ export const SeasonDropdown: React.FC<SeasonDropdownProps> = ({
                                         setIsDropdownOpen(false);
                                     }}
                                 >
-                                    <span>{getSeasonName(season)}</span>
+                                    <span className="season-item-name">{getSeasonName(season)}</span>
                                     <span className="season-episode-count">
                                         {season.episode_count} Episodes
                                     </span>

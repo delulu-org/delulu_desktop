@@ -50,7 +50,7 @@ test('buildSkipCacheKey and buildDeluluSkipUrl validate params and strip slashes
     assert.equal(buildDeluluSkipUrl({ mediaType: 'tv', tmdbId: 1396, season: 1, episode: 1 }, ''), null);
     assert.equal(
         buildDeluluSkipUrl({ mediaType: 'tv', tmdbId: 1396, season: 1, episode: 1 }),
-        'https://delulu-skip.delulu-skip.workers.dev/skip/tv/1396/1/1'
+        'https://delulu-skip.delusion.tech/skip/tv/1396/1/1'
     );
     assert.equal(
         buildDeluluSkipUrl(

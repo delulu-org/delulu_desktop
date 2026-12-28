@@ -1,7 +1,7 @@
-import { type MouseEvent } from 'react';
+import { useEffect, useState, type MouseEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { type HeroItem } from '@delulu/shell';
-import { MediaLogo, TMDbRating, ImdbRating } from '../../../../common_comps';
+import { MediaLogo, RatingBadges } from '../../../../common_comps';
 import { useMetaStore } from '../../../../store/useMetaStore';
 import './Featured.css';
 
@@ -42,10 +42,28 @@ export function Featured({
     const navigate = useNavigate();
 
     const imdbRating = useMetaStore((s) => s.getRating(infoHero.media_type, infoHero.id));
+    const tomatometer = useMetaStore((s) => s.getTomatometer(infoHero.media_type, infoHero.id));
+    const popcornmeter = useMetaStore((s) => s.getPopcornmeter(infoHero.media_type, infoHero.id));
+    const metacriticScore = useMetaStore((s) => s.getMetacriticScore(infoHero.media_type, infoHero.id));
 
     const baseBackdrop = baseHero.backdrop_path ?? baseHero.poster_path ?? '';
     const year = infoHero.release_year ?? '';
     const mediaLabel = infoHero.media_type === 'tv' ? 'Series' : 'Film';
+    const fullOverview = getOverviewSnippet(infoHero.overview);
+    const [typedOverview, setTypedOverview] = useState(fullOverview);
+
+    useEffect(() => {
+        setTypedOverview('');
+        let cursor = 0;
+        const timer = window.setInterval(() => {
+            cursor += 1;
+            setTypedOverview(fullOverview.slice(0, cursor));
+            if (cursor >= fullOverview.length) {
+                window.clearInterval(timer);
+            }
+        }, 18);
+        return () => window.clearInterval(timer);
+    }, [infoHero.id, textAnimKey, fullOverview]);
 
     const openDetails = () => {
         navigate(`/details/${infoHero.media_type}/${infoHero.id}`);
@@ -63,10 +81,7 @@ export function Featured({
     return (
         <section className="movies-cinema-featured">
             {/* Info panel — bound strictly to infoHero so title and text never glitch */}
-            <div
-                className="movies-cinema-featured-info movies-cinema-featured-info-typing"
-                key={`featured-info-${infoHero.id}-${textAnimKey}`}
-            >
+            <div className="movies-cinema-featured-info">
                 <MediaLogo
                     src={infoHero.logo_url}
                     title={infoHero.title}
@@ -75,21 +90,20 @@ export function Featured({
                     isVisible={true}
                 />
 
-                <p className="movies-cinema-overview">{getOverviewSnippet(infoHero.overview)}</p>
+                <p className="movies-cinema-overview">{typedOverview}</p>
 
                 <div className="movies-cinema-featured-meta">
-                    {infoHero.rating != null && infoHero.rating > 0 && (
-                        <>
-                            <TMDbRating rating={infoHero.rating} className="hero-tmdb-rating" />
-                            <span className="hero-meta-dot" />
-                        </>
-                    )}
-                    {imdbRating != null && imdbRating > 0 && (
-                        <>
-                            <ImdbRating rating={imdbRating} className="hero-imdb-rating" />
-                            <span className="hero-meta-dot" />
-                        </>
-                    )}
+                    <RatingBadges
+                        tmdb={infoHero.rating}
+                        imdb={imdbRating}
+                        tomatometer={tomatometer}
+                        popcornmeter={popcornmeter}
+                        metacritic={metacriticScore}
+                        dotClassName="hero-meta-dot"
+                        trailingDot={true}
+                        tmdbClassName="hero-tmdb-rating"
+                        imdbClassName="hero-imdb-rating"
+                    />
                     {year && (
                         <>
                             <span className="hero-year">{year}</span>

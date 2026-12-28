@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { Lock, Plus, Edit2, Shuffle, User, ArrowRightLeft } from 'lucide-react';
-import { ProfileAvatar } from '../../common_comps/profile_avatar/ProfileAvatar';
+import { Lock, Plus, Edit2, Shuffle, User, ArrowRightLeft, X } from 'lucide-react';
+import { ProfileAvatar, isCustomAvatarUrl } from '../../common_comps/profile_avatar/ProfileAvatar';
 import { useActiveProfileStore } from '../../store/useActiveProfileStore';
 import { useAccountStore } from '../../store/useAccountStore';
 import { showToast } from '../../components/toast';
@@ -32,7 +32,9 @@ export const WhosWatchingPage: React.FC = () => {
     const pinInputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
     const trimmedCustomUrl = customAvatarUrl.trim();
-    const liveSeed = trimmedCustomUrl
+    const hasValidCustomUrl = isCustomAvatarUrl(trimmedCustomUrl);
+    const isInvalidCustomUrl = trimmedCustomUrl.length > 0 && !hasValidCustomUrl;
+    const liveSeed = hasValidCustomUrl
         ? trimmedCustomUrl
         : newProfileName.trim()
           ? (seedVariation > 0 ? `${newProfileName.trim()}_${seedVariation}` : newProfileName.trim())
@@ -205,7 +207,10 @@ export const WhosWatchingPage: React.FC = () => {
     };
 
     const enteredPinLength = pinDigits.join('').length;
-    const canSubmit = newProfileName.trim().length > 0 && (!isPinEnabled || enteredPinLength === 4);
+    const canSubmit =
+        newProfileName.trim().length > 0 &&
+        !isInvalidCustomUrl &&
+        (!isPinEnabled || enteredPinLength === 4);
 
     return (
         <div className="whos-watching-viewport">
@@ -351,77 +356,88 @@ export const WhosWatchingPage: React.FC = () => {
                     <div className="add-modal-card" onClick={(e) => e.stopPropagation()}>
                         <div className="add-modal-header">
                             <h3 className="add-modal-title">Create Profile</h3>
+                            <button
+                                type="button"
+                                className="modal-close-icon-btn"
+                                onClick={resetAddModal}
+                                aria-label="Close"
+                            >
+                                <X size={16} />
+                            </button>
                         </div>
 
                         <form onSubmit={handleCreateProfile} className="add-modal-form">
-                            {/* Profile Circle with Live Blobatar */}
-                            <div className="create-avatar-wrapper">
-                                <div className={`create-avatar-circle ${liveSeed ? 'has-avatar' : ''}`}>
-                                    {liveSeed ? (
-                                        <ProfileAvatar
-                                            seed={liveSeed}
-                                            size={104}
-                                            className="create-blobatar-preview"
-                                        />
-                                    ) : (
-                                        <span className="create-avatar-placeholder">
-                                            <User size={32} strokeWidth={1.6} />
-                                        </span>
+                            <div className="modal-identity-row">
+                                <div className="modal-avatar-wrap">
+                                    <div className={`create-avatar-circle ${liveSeed ? 'has-avatar' : ''}`}>
+                                        {liveSeed ? (
+                                            <ProfileAvatar
+                                                seed={liveSeed}
+                                                size={64}
+                                                className="create-blobatar-preview"
+                                            />
+                                        ) : (
+                                            <span className="create-avatar-placeholder">
+                                                <User size={24} strokeWidth={1.6} />
+                                            </span>
+                                        )}
+                                    </div>
+
+                                    {newProfileName.trim() && !hasValidCustomUrl && (
+                                        <button
+                                            type="button"
+                                            className="modal-shuffle-badge"
+                                            onClick={() => setSeedVariation((prev) => prev + 1)}
+                                            title="Shuffle style"
+                                        >
+                                            <Shuffle size={12} />
+                                        </button>
                                     )}
                                 </div>
 
-                                {(newProfileName.trim() || trimmedCustomUrl) ? (
-                                    <button
-                                        type="button"
-                                        className="randomize-avatar-btn"
-                                        onClick={() => {
-                                            setCustomAvatarUrl('');
-                                            setSeedVariation((prev) => prev + 1);
-                                        }}
-                                        title="Generate another variation for this name"
-                                    >
-                                        <Shuffle size={13} />
-                                        <span>Shuffle style</span>
-                                    </button>
-                                ) : (
-                                    <span className="create-avatar-hint">
-                                        Type a name to generate your avatar
-                                    </span>
-                                )}
+                                <div className="modal-identity-input-col">
+                                    <label className="modal-field-label">Name</label>
+                                    <input
+                                        type="text"
+                                        className="modal-underline-input"
+                                        placeholder="e.g. Ada"
+                                        value={newProfileName}
+                                        onChange={(e) => setNewProfileName(e.target.value)}
+                                        autoFocus
+                                        maxLength={24}
+                                        required
+                                    />
+                                </div>
                             </div>
 
-                            <input
-                                type="text"
-                                className="add-modal-input"
-                                placeholder="Profile Name"
-                                value={newProfileName}
-                                onChange={(e) => setNewProfileName(e.target.value)}
-                                autoFocus
-                                maxLength={24}
-                                required
-                            />
-
+                            <label className="modal-field-label">Avatar URL (optional)</label>
                             <input
                                 type="url"
-                                className="add-modal-input"
-                                placeholder="Custom Avatar URL (optional https://...)"
+                                className="modal-underline-input"
+                                placeholder="https://..."
                                 value={customAvatarUrl}
                                 onChange={(e) => setCustomAvatarUrl(e.target.value)}
                                 maxLength={512}
                             />
+                            {isInvalidCustomUrl && (
+                                <span className="modal-url-hint">Must start with https://</span>
+                            )}
 
                             {/* 4-digit PIN setup section */}
                             {!isPinEnabled ? (
                                 <button
                                     type="button"
-                                    className="set-pin-toggle-btn"
+                                    className="modal-pin-toggle-row"
                                     onClick={() => {
                                         setIsPinEnabled(true);
                                         setTimeout(() => pinInputRefs.current[0]?.focus(), 60);
                                     }}
                                 >
-                                    <Lock size={14} />
-                                    <span>Set 4-digit PIN (Optional)</span>
+                                    <span className="modal-pin-toggle-left">
+                                        <Lock size={14} />
+                                        <span>4-digit PIN</span>
+                                    </span>
+                                    <span className="modal-pin-toggle-tag">Optional</span>
                                 </button>
                             ) : (
                                 <div className="pin-setup-section">

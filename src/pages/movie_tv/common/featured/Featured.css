@@ -16,11 +16,11 @@
 
 .movies-cinema-featured-info {
     max-width: 480px;
-    justify-self: center;
+    justify-self: start;
+    padding-left: clamp(16px, 2vw, 32px);
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    min-height: 440px;
+    justify-content: flex-start;
 }
 
 .movies-cinema-featured-info h1,
@@ -41,9 +41,9 @@
 
 .movies-cinema-featured-info .media-logo-hero {
     margin-bottom: 14px;
-    min-height: 76px;
+    height: 92px;
     display: flex;
-    align-items: center;
+    align-items: flex-end;
     justify-content: flex-start;
 }
 
@@ -61,7 +61,7 @@
     line-height: 1.68;
     color: var(--cinema-muted);
     max-width: 42ch;
-    min-height: 88px;
+    height: calc(1.68em * 4);
     overflow: hidden;
     display: -webkit-box;
     line-clamp: 4;
@@ -152,42 +152,29 @@
 }
 
 .movies-cinema-btn {
-    font-family: 'Manrope', sans-serif;
-    font-size: 12px;
-    letter-spacing: 0.1em;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px;
+    background: rgba(14, 16, 20, 0.45);
+    border: 1px solid rgba(232, 227, 220, 0.22);
+    border-radius: 6px;
+    color: rgba(232, 227, 220, 0.7);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
-    border-radius: 999px;
-    padding: 10px 18px;
     cursor: pointer;
-    transition: transform 250ms ease, border-color 250ms ease, background 250ms ease, filter 250ms ease;
+    contain: layout paint;
+    transform: translateZ(0);
+    transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease;
 }
 
 .movies-cinema-btn:hover {
-    transform: translateY(-1px);
-    will-change: transform;
-}
-
-.movies-cinema-btn-primary {
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    color: #fffaf4;
-    background: linear-gradient(140deg, rgba(var(--feature-rgb), 0.88), rgba(var(--feature-rgb), 0.58));
-    box-shadow: none;
-}
-
-.movies-cinema-btn-primary:hover {
-    border-color: rgba(255, 255, 255, 0.3);
-    filter: brightness(1.15);
-    box-shadow: none;
-}
-
-.movies-cinema-btn-ghost {
-    background: transparent;
-    color: rgba(255, 243, 225, 0.88);
-    border: 1px solid var(--cinema-outline);
-}
-
-.movies-cinema-btn-ghost:hover {
-    border-color: rgba(255, 255, 255, 0.26);
+    background: rgba(24, 26, 32, 0.75);
+    border-color: rgba(232, 227, 220, 0.5);
+    color: rgba(232, 227, 220, 0.95);
 }
 
 .movies-cinema-featured-canvas {
@@ -232,54 +219,13 @@
 
 .movies-cinema-featured-image-overlay {
     z-index: 1;
-    transform: translateX(100%);
+    opacity: 0;
 }
 
 .movies-cinema-featured-image-overlay.is-sliding {
-    transform: translateX(0%);
-    will-change: transform;
-    transition: transform 760ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-/* Typing-reveal animation for info panel on slide change */
-.movies-cinema-featured-info-typing h1,
-.movies-cinema-featured-info-typing .movies-cinema-logo-wrap,
-.movies-cinema-featured-info-typing .movies-cinema-overview,
-.movies-cinema-featured-info-typing .movies-cinema-featured-meta {
-    opacity: 0;
-    clip-path: inset(0 100% 0 0);
-    animation: moviesTypeReveal 520ms steps(20, end) forwards;
-}
-
-.movies-cinema-featured-info-typing h1,
-.movies-cinema-featured-info-typing .movies-cinema-logo-wrap {
-    animation-delay: 90ms;
-}
-
-.movies-cinema-featured-info-typing .movies-cinema-overview {
-    animation-delay: 180ms;
-}
-
-.movies-cinema-featured-info-typing .movies-cinema-featured-meta {
-    animation-delay: 290ms;
-}
-
-/* Actions fade in smoothly without any clip-path so buttons never get cropped */
-.movies-cinema-featured-info-typing .movies-cinema-featured-actions {
-    opacity: 0;
-    animation: moviesActionsFade 380ms ease forwards;
-    animation-delay: 350ms;
-}
-
-@keyframes moviesActionsFade {
-    0% {
-        opacity: 0;
-        transform: translateY(4px);
-    }
-    100% {
-        opacity: 1;
-        transform: translateY(0);
-    }
+    opacity: 1;
+    will-change: opacity;
+    transition: opacity 1000ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 @keyframes moviesTypeReveal {

@@ -1,4 +1,4 @@
-import './ImdbRating.css';
+import './ratings.css';
 
 interface ImdbRatingProps {
     rating: string | number;

@@ -1,5 +1,5 @@
 import React from 'react';
-import { MediaLogo, TMDbRating, ImdbRating } from '../../../../common_comps';
+import { MediaLogo, RatingBadges } from '../../../../common_comps';
 import {
     DetailPlayBtn,
     DetailTrailerBtn,
@@ -13,13 +13,13 @@ import { useMetaStore } from '../../../../store/useMetaStore';
 import { useStreamStore } from '../../../../store/useStreamStore';
 import { EpisodeSection } from '../episodes';
 import { CastRow } from '../cast';
-import type { DetailsPayload } from '@delulu/shell';
+import type { DetailsPayload, VideoItem } from '@delulu/shell';
 
 interface HeroInfoProps {
     details: DetailsPayload;
     onPlay?: () => void;
     playLabel?: string;
-    onTrailer?: () => void;
+    onTrailerSelect?: (video: VideoItem) => void;
     onToggleWatchlist?: (active: boolean) => void;
     onToggleFavorites?: (active: boolean) => void;
     onToggleWatched?: (active: boolean) => void;
@@ -31,7 +31,7 @@ export const HeroInfo: React.FC<HeroInfoProps> = ({
     details,
     onPlay,
     playLabel,
-    onTrailer,
+    onTrailerSelect,
     onToggleWatchlist,
     onToggleFavorites,
     onToggleWatched,
@@ -76,6 +76,9 @@ export const HeroInfo: React.FC<HeroInfoProps> = ({
     const seasonsCount = details.seasons?.length ?? 0;
     const runtime = details.runtime ?? 0;
     const imdbRating = useMetaStore((s) => s.getRating(details.media_type, details.id));
+    const tomatometer = useMetaStore((s) => s.getTomatometer(details.media_type, details.id));
+    const popcornmeter = useMetaStore((s) => s.getPopcornmeter(details.media_type, details.id));
+    const metacriticScore = useMetaStore((s) => s.getMetacriticScore(details.media_type, details.id));
     const isResolving = useStreamStore(
         (s) => s.isResolvingStreams && s.resolvingTmdbId === String(details.id)
     );
@@ -95,12 +98,16 @@ export const HeroInfo: React.FC<HeroInfoProps> = ({
 
             {/* Metadata Row */}
             <div className="details-meta">
-                {details.rating != null && details.rating > 0 && (
-                    <TMDbRating rating={details.rating} className="details-rating-tmdb" />
-                )}
-                {imdbRating != null && imdbRating > 0 && (
-                    <ImdbRating rating={imdbRating} className="details-rating-imdb" />
-                )}
+                <RatingBadges
+                    tmdb={details.rating}
+                    imdb={imdbRating}
+                    tomatometer={tomatometer}
+                    popcornmeter={popcornmeter}
+                    metacritic={metacriticScore}
+                    size="lg"
+                    tmdbClassName="details-rating-tmdb"
+                    imdbClassName="details-rating-imdb"
+                />
                 {details.release_year && (() => {
                     const ext = details as typeof details & { end_year?: string | null; is_ongoing?: boolean | null };
                     const isTv = details.media_type === 'tv';
@@ -181,7 +188,7 @@ export const HeroInfo: React.FC<HeroInfoProps> = ({
             {/* Action Buttons */}
             <div className="details-actions">
                 <DetailPlayBtn onClick={onPlay} label={playLabel} isLoading={isResolving} disabled={isResolving} />
-                <DetailTrailerBtn onClick={onTrailer} />
+                <DetailTrailerBtn videos={details.videos} onSelectVideo={onTrailerSelect} />
                 <DetailWatchlistBtn isActive={isInWatchlist} onToggle={handleWatchlistToggle} />
                 <DetailFavoritesBtn isActive={isFavorite} onToggle={handleFavoriteToggle} />
                 <DetailWatchedBtn isActive={isWatched} onToggle={handleWatchedToggle} />
@@ -197,6 +204,7 @@ export const HeroInfo: React.FC<HeroInfoProps> = ({
                 <EpisodeSection
                     tvId={details.id}
                     seasons={details.seasons}
+                    fallbackImage={details.backdrop_path || details.poster_path}
                     onEpisodeSelect={onEpisodeSelect}
                     onSeasonChange={onSeasonChange}
                 />

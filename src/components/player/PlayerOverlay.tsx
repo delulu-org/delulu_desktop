@@ -18,6 +18,7 @@ import {
     Activity,
     Subtitles,
     AudioLines,
+    SlidersHorizontal,
 } from 'lucide-react';
 import { DefaultNav } from '../nav/default_nav/DefaultNav';
 import { usePlayerStore } from '../../store/usePlayerStore';
@@ -37,6 +38,7 @@ import { PlayerSeekHud, type SeekHudState } from './PlayerSeekHud';
 import { PlayerDrawer } from './PlayerDrawer';
 import { AudioDeviceModal } from './AudioDeviceModal';
 import { AudioTracksModal } from './AudioTracksModal';
+import { VideoQualityModal } from './VideoQualityModal';
 import { SubtitleModal } from './SubtitleModal';
 import { NetworkStatsModal } from './NetworkStatsModal';
 import { VirtualCurveButton } from './VirtualCurveButton';
@@ -114,13 +116,16 @@ export const PlayerOverlay: React.FC = () => {
     const zoom = usePlayerStore((s) => s.zoom);
     const closePlayer = usePlayerStore((s) => s.closePlayer);
     const audioTracks = usePlayerStore((s) => s.audioTracks);
+    const videoTracks = usePlayerStore((s) => s.videoTracks);
+    const subtitles = usePlayerStore((s) => s.subtitles);
+    const isResolvingSubtitles = usePlayerStore((s) => s.isResolvingSubtitles);
     const fallbackNotification = useStreamStore((s) => s.fallbackNotification);
 
     const [isUserActive, setIsUserActive] = useState<boolean>(true);
     const [isFullscreen, setIsFullscreen] = useState<boolean>(Boolean(document.fullscreenElement));
     const [isMuted, setIsMuted] = useState<boolean>(false);
     const [prevVolume, setPrevVolume] = useState<number>(100);
-    const [activeModal, setActiveModal] = useState<'audio' | 'audioTracks' | 'stats' | 'subtitles' | null>(null);
+    const [activeModal, setActiveModal] = useState<'audio' | 'audioTracks' | 'quality' | 'stats' | 'subtitles' | null>(null);
     const [isCurvedDisplay, setIsCurvedDisplay] = useState<boolean>(false);
     const [speed, setSpeed] = useState<number>(1.0);
     const [aspectRatio, setAspectRatio] = useState<string>('-1');
@@ -144,12 +149,19 @@ export const PlayerOverlay: React.FC = () => {
             : null;
     const isTorrentStream = torrentInfoHash !== null;
 
-    // Close torrent stats modal if user switches to a non-torrent stream or trailer
+    const canShowSubtitles = !isTrailer && (subtitles.length > 0 || isResolvingSubtitles);
+    const canShowVideoQuality = videoTracks.length > 1;
+
+    // Close modals if their backing data disappears (e.g. non-torrent stream, no subtitles, single quality)
     useEffect(() => {
-        if (!isTorrentStream && activeModal === 'stats') {
+        if (
+            (!isTorrentStream && activeModal === 'stats') ||
+            (!canShowSubtitles && activeModal === 'subtitles') ||
+            (!canShowVideoQuality && activeModal === 'quality')
+        ) {
             setActiveModal(null);
         }
-    }, [isTorrentStream, activeModal]);
+    }, [isTorrentStream, canShowSubtitles, canShowVideoQuality, activeModal]);
 
     // Mutual exclusion: Close footer modals & context menu when drawer or source picker opens
     useEffect(() => {
@@ -328,13 +340,15 @@ export const PlayerOverlay: React.FC = () => {
     useEffect(() => {
         syncFullscreen();
 
+        let cancelled = false;
         let unlistenFs: (() => void) | undefined;
         delulu.window
             .onFullscreenChanged((isFs) => {
                 setIsFullscreen(isFs);
             })
             .then((fn) => {
-                unlistenFs = fn;
+                if (cancelled) fn();
+                else unlistenFs = fn;
             })
             .catch(() => {});
 
@@ -348,6 +362,7 @@ export const PlayerOverlay: React.FC = () => {
 
         window.addEventListener('resize', handleResize);
         return () => {
+            cancelled = true;
             unlistenFs?.();
             window.removeEventListener('resize', handleResize);
             if (resizeTimer) window.clearTimeout(resizeTimer);
@@ -679,7 +694,7 @@ export const PlayerOverlay: React.FC = () => {
                 const num = parseInt(e.key, 10);
                 if (duration > 0) {
                     const target = (num / 10) * duration;
-                    const delta = target - currentTime;
+                    const delta = target - usePlayerStore.getState().currentTime;
                     seek(target, true);
                     showSeekHud(delta >= 0 ? Math.max(1, Math.round(delta)) : Math.min(-1, Math.round(delta)));
                 }
@@ -735,7 +750,6 @@ export const PlayerOverlay: React.FC = () => {
         return () => window.removeEventListener('keydown', handleKeyDown);
     }, [
         isOpen,
-        currentTime,
         duration,
         togglePlayPause,
         toggleFullscreen,
@@ -982,7 +996,7 @@ export const PlayerOverlay: React.FC = () => {
                 </div>
             )}
             {/* Right-edge drawer tab */}
-            <PlayerDrawer />
+            {!isTrailer && <PlayerDrawer />}
             {/* Sliding Seek HUD Badge (Shift+Scroll, Arrows, J/L, Numbers) */}
             <PlayerSeekHud seekHud={seekHud} />
             {/* Zoom HUD (Ctrl+Scroll) */}
@@ -1250,20 +1264,39 @@ export const PlayerOverlay: React.FC = () => {
                             </button>
                         )}
 
+                        {/* Video Quality Button (HLS multi-variant streams) */}
+                        {canShowVideoQuality && (
+                            <button
+                                type="button"
+                                className={`frame-btn ${activeModal === 'quality' ? 'is-active' : ''}`}
+                                onClick={(e) => {
+                                    e.currentTarget.blur();
+                                    setActiveModal((prev) => (prev === 'quality' ? null : 'quality'));
+                                    resetActivity();
+                                }}
+                                title="Quality"
+                                aria-label="Quality"
+                            >
+                                <SlidersHorizontal size={20} />
+                            </button>
+                        )}
+
                         {/* Subtitles Button */}
-                        <button
-                            type="button"
-                            className={`frame-btn ${activeModal === 'subtitles' ? 'is-active' : ''}`}
-                            onClick={(e) => {
-                                e.currentTarget.blur();
-                                setActiveModal((prev) => (prev === 'subtitles' ? null : 'subtitles'));
-                                resetActivity();
-                            }}
-                            title="Subtitles"
-                            aria-label="Subtitles"
-                        >
-                            <Subtitles size={22} />
-                        </button>
+                        {canShowSubtitles && (
+                            <button
+                                type="button"
+                                className={`frame-btn ${activeModal === 'subtitles' ? 'is-active' : ''}`}
+                                onClick={(e) => {
+                                    e.currentTarget.blur();
+                                    setActiveModal((prev) => (prev === 'subtitles' ? null : 'subtitles'));
+                                    resetActivity();
+                                }}
+                                title="Subtitles"
+                                aria-label="Subtitles"
+                            >
+                                <Subtitles size={22} />
+                            </button>
+                        )}
 
                         {/* Virtual Curved Display Toggle */}
                         <VirtualCurveButton
@@ -1304,7 +1337,13 @@ export const PlayerOverlay: React.FC = () => {
                         onClose={() => setActiveModal(null)}
                     />
                 )}
-                {activeModal === 'subtitles' && (
+                {activeModal === 'quality' && canShowVideoQuality && (
+                    <VideoQualityModal
+                        key="video-quality-modal"
+                        onClose={() => setActiveModal(null)}
+                    />
+                )}
+                {activeModal === 'subtitles' && canShowSubtitles && (
                     <SubtitleModal
                         key="subtitle-modal"
                         onClose={() => setActiveModal(null)}

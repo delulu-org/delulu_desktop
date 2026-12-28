@@ -261,6 +261,28 @@
 
 .sm-result-item:hover .sm-result-arrow { color: rgba(255, 255, 255, 0.85); }
 
+.sm-recent-remove {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: rgba(232, 227, 220, 0.28);
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: color 0.15s, background-color 0.15s;
+}
+
+.sm-result-item:hover .sm-recent-remove { color: rgba(255, 255, 255, 0.65); }
+
+.sm-recent-remove:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.1);
+}
+
 /* ── No results ── */
 .sm-no-results {
     padding: 44px 22px;

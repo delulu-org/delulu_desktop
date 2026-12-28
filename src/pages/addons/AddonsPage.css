@@ -732,3 +732,69 @@
     color: #fca5a5;
     background: rgba(239, 68, 68, 0.12);
 }
+
+/* ── Pagination Bar (< Previous 1 2 3 4 5 ... 59 Next >) ── */
+.addons-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 18px 0 8px 0;
+    user-select: none;
+}
+
+.addons-page-nav,
+.addons-page-num {
+    all: unset;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 32px;
+    font-size: 13px;
+    font-weight: 500;
+    border-radius: 8px;
+    cursor: pointer;
+    box-sizing: border-box;
+    transition: color 130ms ease, background-color 130ms ease, border-color 130ms ease;
+}
+
+.addons-page-nav {
+    padding: 0 10px;
+    color: #e4e4e7;
+}
+
+.addons-page-nav:hover:not(:disabled) {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.addons-page-nav:disabled {
+    color: #52525b;
+    cursor: not-allowed;
+}
+
+.addons-page-num {
+    min-width: 32px;
+    padding: 0 8px;
+    color: #a1a1aa;
+    border: 1px solid transparent;
+}
+
+.addons-page-num:hover:not(.active) {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.addons-page-num.active {
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.addons-page-ellipsis {
+    min-width: 24px;
+    text-align: center;
+    font-size: 13px;
+    color: #71717a;
+}

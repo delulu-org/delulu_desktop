@@ -1,0 +1,85 @@
+.rating-badge-container,
+.imdb-rating-container,
+.tmdb-rating-container {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    vertical-align: middle;
+}
+
+.imdb-rating-container,
+.tmdb-rating-container {
+    gap: 8px;
+}
+
+.imdb-rating-logo-svg {
+    height: 14px;
+    width: auto;
+    flex-shrink: 0;
+}
+
+.tmdb-rating-logo-svg {
+    height: 12px;
+    width: auto;
+    flex-shrink: 0;
+}
+
+.rating-badge-icon {
+    height: 19px;
+    width: auto;
+    flex-shrink: 0;
+    display: block;
+    object-fit: contain;
+}
+
+.rating-badge-text,
+.imdb-rating-text,
+.tmdb-rating-text {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    color: #ffffff;
+    line-height: 1;
+}
+
+/* Size variants for RatingBadges */
+.rating-size-sm .imdb-rating-logo-svg {
+    height: 14px;
+}
+
+.rating-size-sm .tmdb-rating-logo-svg {
+    height: 12px;
+}
+
+.rating-size-sm .rating-badge-icon {
+    height: 17px;
+}
+
+.rating-size-sm .rating-badge-text,
+.rating-size-sm .imdb-rating-text,
+.rating-size-sm .tmdb-rating-text {
+    font-size: 13.5px;
+}
+
+.rating-size-lg .imdb-rating-logo-svg,
+.details-rating-imdb .imdb-rating-logo-svg {
+    height: 20px;
+}
+
+.rating-size-lg .tmdb-rating-logo-svg,
+.details-rating-tmdb .tmdb-rating-logo-svg {
+    height: 15px;
+}
+
+.rating-size-lg .rating-badge-icon {
+    height: 23px;
+}
+
+.rating-size-lg .rating-badge-text,
+.rating-size-lg .imdb-rating-text,
+.rating-size-lg .tmdb-rating-text,
+.details-rating-imdb .imdb-rating-text,
+.details-rating-tmdb .tmdb-rating-text {
+    font-size: 18px;
+    font-weight: 800;
+}

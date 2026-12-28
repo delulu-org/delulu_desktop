@@ -67,7 +67,9 @@ export async function getOrFetchSeasonEpisodes(
     const req = engineApi
         .getTvSeasonEpisodes(tmdbId, seasonNumber)
         .then((eps) => {
-            seasonEpisodesCache.set(epKey, eps);
+            if (eps.length > 0) {
+                seasonEpisodesCache.set(epKey, eps);
+            }
             return eps;
         })
         .catch(() => [])

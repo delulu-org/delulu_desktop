@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Eye, EyeOff, Lock, Shuffle, ArrowLeft } from 'lucide-react';
-import { ProfileAvatar } from '../../common_comps/profile_avatar/ProfileAvatar';
+import { ProfileAvatar, isCustomAvatarUrl } from '../../common_comps/profile_avatar/ProfileAvatar';
 import { open as openUrl } from '@tauri-apps/plugin-shell';
 import { engineApi, type CoreProfile } from '@delulu/shell';
 import { useAuthCallbackStore } from '../../store/useAuthCallbackStore';
@@ -76,7 +76,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, onContinueLocal
     const pinInputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
     const trimmedCustomUrl = customAvatarUrl.trim();
-    const liveSeed = trimmedCustomUrl
+    const hasValidCustomUrl = isCustomAvatarUrl(trimmedCustomUrl);
+    const isInvalidCustomUrl = trimmedCustomUrl.length > 0 && !hasValidCustomUrl;
+    const liveSeed = hasValidCustomUrl
         ? trimmedCustomUrl
         : profileName.trim()
           ? (seedVariation > 0 ? `${profileName.trim()}_${seedVariation}` : profileName.trim())
@@ -212,7 +214,10 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, onContinueLocal
     };
 
     const enteredPinLength = pinDigits.join('').length;
-    const canSubmitProfile = profileName.trim().length > 0 && (!isPinEnabled || enteredPinLength === 4);
+    const canSubmitProfile =
+        profileName.trim().length > 0 &&
+        !isInvalidCustomUrl &&
+        (!isPinEnabled || enteredPinLength === 4);
 
     return (
         <div className="login-viewport">
@@ -543,6 +548,11 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, onContinueLocal
                                         onChange={(e) => setCustomAvatarUrl(e.target.value)}
                                         maxLength={512}
                                     />
+                                    {isInvalidCustomUrl && (
+                                        <span style={{ display: 'block', color: '#ff7b72', fontSize: '0.76rem', marginTop: 6 }}>
+                                            Must start with https://
+                                        </span>
+                                    )}
                                 </div>
 
                                 {/* 4-digit PIN setup section */}

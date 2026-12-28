@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
     RefreshCw,
     Search,
@@ -10,6 +11,8 @@ import {
     CheckCircle2,
     Globe,
     Trash2,
+    ChevronLeft,
+    ChevronRight,
 } from 'lucide-react';
 import type { AddonType } from '@delulu/shell';
 import { useAddonStore } from '../../store/useAddonStore';
@@ -27,13 +30,77 @@ interface TabItem {
     icon: React.ReactNode;
 }
 
+function buildPageRange(current: number, total: number): Array<number | 'ellipsis'> {
+    if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+    if (current <= 4) return [1, 2, 3, 4, 5, 'ellipsis', total];
+    if (current >= total - 3) return [1, 'ellipsis', total - 4, total - 3, total - 2, total - 1, total];
+    return [1, 'ellipsis', current - 1, current, current + 1, 'ellipsis', total];
+}
+
+function PaginationBar({
+    page,
+    totalPages,
+    onPageChange,
+}: {
+    page: number;
+    totalPages: number;
+    onPageChange: (nextPage: number) => void;
+}) {
+    if (totalPages <= 1) return null;
+    const pages = buildPageRange(page, totalPages);
+    return (
+        <nav className="addons-pagination" aria-label="Pagination">
+            <button
+                type="button"
+                className="addons-page-nav"
+                disabled={page <= 1}
+                onClick={() => onPageChange(page - 1)}
+            >
+                <ChevronLeft size={14} />
+                <span>Previous</span>
+            </button>
+            {pages.map((entry, idx) =>
+                entry === 'ellipsis' ? (
+                    <span key={`e-${idx}`} className="addons-page-ellipsis">
+                        ...
+                    </span>
+                ) : (
+                    <button
+                        key={entry}
+                        type="button"
+                        className={`addons-page-num ${entry === page ? 'active' : ''}`}
+                        onClick={() => onPageChange(entry)}
+                        aria-current={entry === page ? 'page' : undefined}
+                    >
+                        {entry}
+                    </button>
+                ),
+            )}
+            <button
+                type="button"
+                className="addons-page-nav"
+                disabled={page >= totalPages}
+                onClick={() => onPageChange(page + 1)}
+            >
+                <span>Next</span>
+                <ChevronRight size={14} />
+            </button>
+        </nav>
+    );
+}
+
 export default function AddonsPage() {
+    const [searchParams, setSearchParams] = useSearchParams();
     const {
         installedAddons,
+        installedItems,
+        installedMeta,
         catalog,
+        catalogMeta,
         catalogSources,
         isLoadingInstalled,
         isLoadingCatalog,
+        isCheckingUpdates,
         error,
         fetchInstalledAddons,
         fetchCatalog,
@@ -42,11 +109,15 @@ export default function AddonsPage() {
         removeCatalogSource,
         refreshCatalog,
         customInstallAddon,
+        checkAddonUpdates,
     } = useAddonStore();
 
     const [activeTab, setActiveTab] = useState<AddonsTabId>('catalog');
     const [typeFilter, setTypeFilter] = useState<AddonTypeFilter>('all');
     const [searchQuery, setSearchQuery] = useState('');
+    const [debouncedQuery, setDebouncedQuery] = useState('');
+    const [catalogPage, setCatalogPage] = useState(1);
+    const [installedPage, setInstalledPage] = useState(1);
     const [isCatalogModalOpen, setIsCatalogModalOpen] = useState(false);
     const [catalogUrlInput, setCatalogUrlInput] = useState('');
     const [isAddingCatalog, setIsAddingCatalog] = useState(false);
@@ -56,12 +127,43 @@ export default function AddonsPage() {
     const [customFeedback, setCustomFeedback] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
     const [isRefreshing, setIsRefreshing] = useState(false);
 
-    // Initial hydration
+    // Debounce search query and reset current page on filter/search changes
     useEffect(() => {
-        fetchInstalledAddons();
-        fetchCatalog();
+        const timer = setTimeout(() => {
+            setDebouncedQuery(searchQuery.trim());
+        }, 250);
+        return () => clearTimeout(timer);
+    }, [searchQuery]);
+
+    // Initial sources + installed hydration
+    useEffect(() => {
         fetchCatalogSources();
-    }, [fetchInstalledAddons, fetchCatalog, fetchCatalogSources]);
+        fetchInstalledAddons();
+    }, [fetchCatalogSources, fetchInstalledAddons]);
+
+    // Server-side query for active tab
+    useEffect(() => {
+        const q = debouncedQuery || undefined;
+        if (activeTab === 'catalog') {
+            const addonType =
+                typeFilter === 'all' || typeFilter === 'stremio' ? undefined : (typeFilter as AddonType);
+            fetchCatalog({ addonType, q, page: catalogPage });
+        } else if (activeTab === 'installed') {
+            const addonType = typeFilter === 'all' ? undefined : (typeFilter as AddonType);
+            fetchInstalledAddons({ addonType, q, page: installedPage });
+        }
+    }, [activeTab, typeFilter, debouncedQuery, catalogPage, installedPage, fetchCatalog, fetchInstalledAddons]);
+
+    useEffect(() => {
+        const installUrl = searchParams.get('install');
+        if (!installUrl) return;
+        setActiveTab('add');
+        setCustomUrl(installUrl);
+        setCustomFeedback(null);
+        const nextParams = new URLSearchParams(searchParams);
+        nextParams.delete('install');
+        setSearchParams(nextParams, { replace: true });
+    }, [searchParams, setSearchParams]);
 
     useEffect(() => {
         if (!isCatalogModalOpen) return;
@@ -122,30 +224,32 @@ export default function AddonsPage() {
         if (isRefreshing) return;
         setIsRefreshing(true);
         try {
-            await refreshCatalog();
+            const addonType =
+                typeFilter === 'all' || typeFilter === 'stremio' ? undefined : (typeFilter as AddonType);
+            await refreshCatalog({ addonType, q: debouncedQuery || undefined, page: catalogPage });
         } finally {
             setIsRefreshing(false);
         }
     };
 
-    const formatAddonError = (raw: string): string => {
-        const lower = raw.toLowerCase();
-        const rules: Array<[string, string]> = [
-            ['signature', 'Addon signature verification failed.'],
-            ['tampering detected', 'Addon checksum mismatch — bundle may be tampered.'],
-            ['does not provide binaries', 'Addon does not support your platform.'],
-            ['reserved for official delulu', 'Reserved official Delulu addon namespace.'],
-            ['manifest contract validation', 'Invalid addon manifest format.'],
-            ['failed to parse manifest', 'Could not parse addon manifest JSON.'],
-            ['missing required', 'Addon manifest is missing required fields.'],
-            ['ssrf', 'Blocked unsafe addon URL.'],
-            ['timed out', 'Timed out fetching addon manifest.'],
-            ['connection refused', 'Could not connect to addon URL.'],
-        ];
-        for (const [needle, shortMsg] of rules) {
-            if (lower.includes(needle)) return shortMsg;
+    // Handle independent installed addon update check
+    const handleCheckAllUpdates = async () => {
+        if (isCheckingUpdates) return;
+        const res = await checkAddonUpdates();
+        if (!res) {
+            showToast(useAddonStore.getState().error || 'Failed to check addon updates', {
+                variant: 'error',
+                durationMs: 3500,
+            });
+            return;
         }
-        return raw.length > 110 ? `${raw.slice(0, 107)}...` : raw;
+        const count = res.updates?.length ?? 0;
+        showToast(
+            count > 0
+                ? `${count} addon update${count === 1 ? '' : 's'} available`
+                : 'All installed addons are up to date',
+            { variant: count > 0 ? 'success' : 'default', durationMs: 2800 },
+        );
     };
 
     // Handle custom manifest URL installation
@@ -166,41 +270,27 @@ export default function AddonsPage() {
                     setCustomFeedback(null);
                 }, 600);
             } else {
-                const raw =
+                const msg =
                     useAddonStore.getState().error ||
                     'Installation failed. Check the manifest URL.';
-                showToast(formatAddonError(raw), { variant: 'error', durationMs: 4500 });
+                showToast(msg, { variant: 'error', durationMs: 4500 });
             }
         } catch (err: any) {
-            const raw = err?.message || 'Failed to install custom addon';
-            showToast(formatAddonError(raw), { variant: 'error', durationMs: 4500 });
+            const msg = err instanceof Error ? err.message : 'Failed to install custom addon';
+            showToast(msg, { variant: 'error', durationMs: 4500 });
         } finally {
             setIsInstallingCustom(false);
         }
     };
 
-    // ── Build Catalog & Installed Addon Lists ─────────────────────────────────
-    // Catalog contains official catalog entries only; externally installed addons appear here
-    // only if their (addon_type, id) exists in the catalog (reflecting installed state).
-    const { catalogEntries, installedEntries } = useMemo<{
-        catalogEntries: UnifiedAddon[];
-        installedEntries: UnifiedAddon[];
-    }>(() => {
-        const catalogList: UnifiedAddon[] = [];
-        const installed: UnifiedAddon[] = [];
-        const seenKeys = new Set<string>();
-
-        // 1. Process Catalog Items
-        for (const cat of catalog) {
+    // ── Map Core Paginated Lists -> UnifiedAddon ────────────────────────────
+    const catalogAddons = useMemo<UnifiedAddon[]>(() => {
+        return catalog.map((cat) => {
             const addonType: AddonType = (cat.addon_type || cat.type || 'local') as AddonType;
-            const key = `${addonType}:${cat.id}`;
-            seenKeys.add(key);
-
-            const match = installedAddons.find(
-                (a) => (a.addon_type || a.type) === addonType && a.addon_id === cat.id
-            );
-
-            const entry: UnifiedAddon = {
+            const uid = cat.uid || `${addonType}:${cat.id}:${cat.manifest_url || ''}`;
+            const match = installedAddons.find((a) => a.uid === uid);
+            return {
+                uid,
                 id: cat.id,
                 name: cat.name || cat.id,
                 version: match ? match.version : (cat.version || '1.0.0'),
@@ -209,10 +299,15 @@ export default function AddonsPage() {
                 publisher: cat.publisher,
                 manifest_url: cat.manifest_url || match?.manifest_url || undefined,
                 logo: cat.logo || match?.logo || undefined,
-                is_installed: !!match,
+                is_installed: Boolean(match ?? cat.is_installed),
                 is_enabled: match ? match.is_enabled : undefined,
-                installed_version: match?.version,
-                update_available: cat.update_available || (match ? cat.version !== match.version : false),
+                installed_version: match?.version ?? cat.installed_version,
+                available_version: match?.available_version ?? null,
+                update_available: Boolean(
+                    match?.update_available ||
+                        cat.update_available ||
+                        (match && cat.version !== match.version),
+                ),
                 has_meta_capability: match?.has_meta_capability,
                 has_direct_stream_capability: match?.has_direct_stream_capability,
                 has_torrent_capability: match?.has_torrent_capability,
@@ -223,67 +318,44 @@ export default function AddonsPage() {
                 is_authorized: match?.is_authorized,
                 api_key_status: match?.api_key_status,
             };
-            catalogList.push(entry);
-            if (match) {
-                installed.push(entry);
-            }
-        }
-
-        // 2. Include Custom/External Installed Addons in the Installed list only
-        for (const inst of installedAddons) {
-            const addonType: AddonType = (inst.addon_type || inst.type || 'local') as AddonType;
-            const key = `${addonType}:${inst.addon_id}`;
-            if (!seenKeys.has(key)) {
-                seenKeys.add(key);
-                installed.push({
-                    id: inst.addon_id,
-                    name: inst.name || inst.addon_id,
-                    version: inst.version || '1.0.0',
-                    addon_type: addonType,
-                    description: inst.description?.trim() || `Custom ${addonType.toUpperCase()} Addon`,
-                    manifest_url: inst.manifest_url || undefined,
-                    logo: inst.logo || undefined,
-                    is_installed: true,
-                    is_enabled: inst.is_enabled,
-                    installed_version: inst.version,
-                    update_available: false,
-                    has_meta_capability: inst.has_meta_capability,
-                    has_direct_stream_capability: inst.has_direct_stream_capability,
-                    has_torrent_capability: inst.has_torrent_capability,
-                    has_subtitle_capability: inst.has_subtitle_capability,
-                    capabilities: inst.capabilities,
-                    api_key_required: inst.api_key_required,
-                    api_key_page_url: inst.api_key_page_url,
-                    is_authorized: inst.is_authorized,
-                    api_key_status: inst.api_key_status,
-                });
-            }
-        }
-
-        return { catalogEntries: catalogList, installedEntries: installed };
+        });
     }, [catalog, installedAddons]);
 
-    const filterAddons = (items: UnifiedAddon[], activeFilter: AddonTypeFilter, query: string) => {
-        let list = items;
-        if (activeFilter !== 'all') {
-            list = list.filter((a) => (a.addon_type || '').toLowerCase() === activeFilter);
-        }
-        if (query.trim()) {
-            const q = query.toLowerCase().trim();
-            list = list.filter(
-                (a) =>
-                    (a.name && a.name.toLowerCase().includes(q)) ||
-                    (a.description && a.description.toLowerCase().includes(q)) ||
-                    (a.publisher && a.publisher.toLowerCase().includes(q)) ||
-                    (a.id && a.id.toLowerCase().includes(q))
-            );
-        }
-        return list;
-    };
+    const installedList = useMemo<UnifiedAddon[]>(() => {
+        return installedItems.map((inst) => {
+            const addonType: AddonType = (inst.addon_type || inst.type || 'local') as AddonType;
+            return {
+                uid: inst.uid || `${addonType}:${inst.addon_id}:${inst.manifest_url || ''}`,
+                id: inst.addon_id,
+                name: inst.name || inst.addon_id,
+                version: inst.version || '1.0.0',
+                addon_type: addonType,
+                description: inst.description?.trim() || `Custom ${addonType.toUpperCase()} Addon`,
+                manifest_url: inst.manifest_url || undefined,
+                logo: inst.logo || undefined,
+                is_installed: true,
+                is_enabled: inst.is_enabled,
+                installed_version: inst.version,
+                available_version: inst.available_version ?? null,
+                update_available: Boolean(inst.update_available),
+                has_meta_capability: inst.has_meta_capability,
+                has_direct_stream_capability: inst.has_direct_stream_capability,
+                has_torrent_capability: inst.has_torrent_capability,
+                has_subtitle_capability: inst.has_subtitle_capability,
+                capabilities: inst.capabilities,
+                api_key_required: inst.api_key_required,
+                api_key_page_url: inst.api_key_page_url,
+                is_authorized: inst.is_authorized,
+                api_key_status: inst.api_key_status,
+            };
+        });
+    }, [installedItems]);
 
     const hasInstalledStremio = useMemo(
-        () => installedEntries.some((a) => a.addon_type === 'stremio'),
-        [installedEntries]
+        () =>
+            installedAddons.some((a) => a.addon_type === 'stremio') ||
+            installedItems.some((a) => a.addon_type === 'stremio'),
+        [installedAddons, installedItems],
     );
 
     useEffect(() => {
@@ -292,23 +364,9 @@ export default function AddonsPage() {
         }
     }, [typeFilter, activeTab, hasInstalledStremio]);
 
-    const catalogAddons = useMemo(
-        () => filterAddons(catalogEntries, typeFilter === 'stremio' ? 'all' : typeFilter, searchQuery),
-        [catalogEntries, typeFilter, searchQuery]
-    );
-
-    const installedList = useMemo(
-        () =>
-            filterAddons(
-                installedEntries,
-                typeFilter === 'stremio' && !hasInstalledStremio ? 'all' : typeFilter,
-                searchQuery
-            ),
-        [installedEntries, typeFilter, hasInstalledStremio, searchQuery]
-    );
-
-    const installedCount = installedEntries.length;
-    const isInitialLoading = (isLoadingCatalog || isLoadingInstalled) && catalogEntries.length === 0 && installedEntries.length === 0;
+    const installedCount = installedMeta.total || installedAddons.length;
+    const isInitialLoading =
+        (isLoadingCatalog || isLoadingInstalled) && catalogAddons.length === 0 && installedList.length === 0;
 
     const TABS: TabItem[] = [
         {
@@ -354,9 +412,9 @@ export default function AddonsPage() {
                                             {installedCount}
                                         </span>
                                     )}
-                                    {tab.id === 'catalog' && catalogEntries.length > 0 && (
+                                    {tab.id === 'catalog' && catalogMeta.total > 0 && (
                                         <span className="addons-tab-count">
-                                            {catalogEntries.length}
+                                            {catalogMeta.total}
                                         </span>
                                     )}
                                 </button>
@@ -364,17 +422,29 @@ export default function AddonsPage() {
                         })}
                     </nav>
 
-                    {/* Bottom Sidebar Refresh Action */}
+                    {/* Bottom Sidebar Actions */}
                     <div className="addons-sidebar-footer">
-                        <button
-                            type="button"
-                            className="addons-footer-btn"
-                            onClick={handleRefresh}
-                            disabled={isRefreshing}
-                        >
-                            <RefreshCw size={13} className={isRefreshing ? 'spin-animation' : ''} />
-                            {isRefreshing ? 'Refreshing...' : 'Refresh Catalog'}
-                        </button>
+                        {activeTab === 'installed' ? (
+                            <button
+                                type="button"
+                                className="addons-footer-btn"
+                                onClick={handleCheckAllUpdates}
+                                disabled={isCheckingUpdates}
+                            >
+                                <RefreshCw size={13} className={isCheckingUpdates ? 'spin-animation' : ''} />
+                                {isCheckingUpdates ? 'Checking...' : 'Check for updates'}
+                            </button>
+                        ) : (
+                            <button
+                                type="button"
+                                className="addons-footer-btn"
+                                onClick={handleRefresh}
+                                disabled={isRefreshing}
+                            >
+                                <RefreshCw size={13} className={isRefreshing ? 'spin-animation' : ''} />
+                                {isRefreshing ? 'Refreshing...' : 'Refresh Catalog'}
+                            </button>
+                        )}
                     </div>
                 </aside>
 
@@ -393,13 +463,19 @@ export default function AddonsPage() {
                                             className="addons-search-input"
                                             placeholder="Search catalog..."
                                             value={searchQuery}
-                                            onChange={(e) => setSearchQuery(e.target.value)}
+                                            onChange={(e) => {
+                                                setSearchQuery(e.target.value);
+                                                setCatalogPage(1);
+                                            }}
                                         />
                                         {searchQuery && (
                                             <button
                                                 type="button"
                                                 className="addons-search-clear-btn"
-                                                onClick={() => setSearchQuery('')}
+                                                onClick={() => {
+                                                    setSearchQuery('');
+                                                    setCatalogPage(1);
+                                                }}
                                                 aria-label="Clear search"
                                             >
                                                 <X size={13} />
@@ -415,7 +491,10 @@ export default function AddonsPage() {
                                                     key={t}
                                                     type="button"
                                                     className={`addons-type-filter-btn ${typeFilter === t ? 'active' : ''}`}
-                                                    onClick={() => setTypeFilter(t)}
+                                                    onClick={() => {
+                                                        setTypeFilter(t);
+                                                        setCatalogPage(1);
+                                                    }}
                                                 >
                                                     {t === 'all' ? 'All' : t.toUpperCase()}
                                                 </button>
@@ -444,13 +523,20 @@ export default function AddonsPage() {
                                             <span>Loading catalog...</span>
                                         </div>
                                     ) : catalogAddons.length > 0 ? (
-                                        catalogAddons.map((addon) => (
-                                            <AddonCard
-                                                key={`${addon.addon_type}:${addon.id}`}
-                                                addon={addon}
-                                                mode="catalog"
+                                        <>
+                                            {catalogAddons.map((addon) => (
+                                                <AddonCard
+                                                    key={addon.uid}
+                                                    addon={addon}
+                                                    mode="catalog"
+                                                />
+                                            ))}
+                                            <PaginationBar
+                                                page={catalogMeta.page}
+                                                totalPages={catalogMeta.totalPages}
+                                                onPageChange={setCatalogPage}
                                             />
-                                        ))
+                                        </>
                                     ) : (
                                         <div className="addons-empty-state">
                                             <AddonNavIcon size={38} className="addons-empty-icon" />
@@ -477,7 +563,10 @@ export default function AddonsPage() {
                                                 <button
                                                     type="button"
                                                     className="addons-empty-action-btn"
-                                                    onClick={() => setSearchQuery('')}
+                                                    onClick={() => {
+                                                        setSearchQuery('');
+                                                        setCatalogPage(1);
+                                                    }}
                                                 >
                                                     Clear search
                                                 </button>
@@ -500,13 +589,19 @@ export default function AddonsPage() {
                                             className="addons-search-input"
                                             placeholder="Search installed..."
                                             value={searchQuery}
-                                            onChange={(e) => setSearchQuery(e.target.value)}
+                                            onChange={(e) => {
+                                                setSearchQuery(e.target.value);
+                                                setInstalledPage(1);
+                                            }}
                                         />
                                         {searchQuery && (
                                             <button
                                                 type="button"
                                                 className="addons-search-clear-btn"
-                                                onClick={() => setSearchQuery('')}
+                                                onClick={() => {
+                                                    setSearchQuery('');
+                                                    setInstalledPage(1);
+                                                }}
                                                 aria-label="Clear search"
                                             >
                                                 <X size={13} />
@@ -527,7 +622,10 @@ export default function AddonsPage() {
                                                 key={t}
                                                 type="button"
                                                 className={`addons-type-filter-btn ${typeFilter === t ? 'active' : ''}`}
-                                                onClick={() => setTypeFilter(t)}
+                                                onClick={() => {
+                                                    setTypeFilter(t);
+                                                    setInstalledPage(1);
+                                                }}
                                             >
                                                 {t === 'all' ? 'All' : t.toUpperCase()}
                                             </button>
@@ -537,13 +635,20 @@ export default function AddonsPage() {
 
                                 <div className="addons-list">
                                     {installedList.length > 0 ? (
-                                        installedList.map((addon) => (
-                                            <AddonCard
-                                                key={`${addon.addon_type}:${addon.id}`}
-                                                addon={addon}
-                                                mode="installed"
+                                        <>
+                                            {installedList.map((addon) => (
+                                                <AddonCard
+                                                    key={addon.uid}
+                                                    addon={addon}
+                                                    mode="installed"
+                                                />
+                                            ))}
+                                            <PaginationBar
+                                                page={installedMeta.page}
+                                                totalPages={installedMeta.totalPages}
+                                                onPageChange={setInstalledPage}
                                             />
-                                        ))
+                                        </>
                                     ) : (
                                         <div className="addons-empty-state">
                                             <AddonNavIcon size={38} className="addons-empty-icon" />
@@ -558,7 +663,10 @@ export default function AddonsPage() {
                                                 <button
                                                     type="button"
                                                     className="addons-empty-action-btn"
-                                                    onClick={() => setSearchQuery('')}
+                                                    onClick={() => {
+                                                        setSearchQuery('');
+                                                        setInstalledPage(1);
+                                                    }}
                                                 >
                                                     Clear search
                                                 </button>

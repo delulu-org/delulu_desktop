@@ -2,14 +2,14 @@ import React from 'react';
 import { HeroBackdrop } from './HeroBackdrop';
 import { HeroPoster } from './HeroPoster';
 import { HeroInfo } from './HeroInfo';
-import type { DetailsPayload } from '@delulu/shell';
+import type { DetailsPayload, VideoItem } from '@delulu/shell';
 import './DetailHero.css';
 
 interface DetailHeroProps {
     details: DetailsPayload;
     onPlay?: () => void;
     playLabel?: string;
-    onTrailer?: () => void;
+    onTrailerSelect?: (video: VideoItem) => void;
     onToggleWatchlist?: (active: boolean) => void;
     onToggleFavorites?: (active: boolean) => void;
     onToggleWatched?: (active: boolean) => void;
@@ -21,7 +21,7 @@ export const DetailHero: React.FC<DetailHeroProps> = ({
     details,
     onPlay,
     playLabel,
-    onTrailer,
+    onTrailerSelect,
     onToggleWatchlist,
     onToggleFavorites,
     onToggleWatched,
@@ -39,7 +39,7 @@ export const DetailHero: React.FC<DetailHeroProps> = ({
                     details={details}
                     onPlay={onPlay}
                     playLabel={playLabel}
-                    onTrailer={onTrailer}
+                    onTrailerSelect={onTrailerSelect}
                     onToggleWatchlist={onToggleWatchlist}
                     onToggleFavorites={onToggleFavorites}
                     onToggleWatched={onToggleWatched}

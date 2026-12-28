@@ -20,6 +20,7 @@ import './AddonCard.css';
 const DEFAULT_ADDON_LOGO = 'https://i.postimg.cc/8z1H7bpV/default-addon-logo.png';
 
 export interface UnifiedAddon {
+    uid: string;
     id: string;
     name: string;
     version: string;
@@ -31,6 +32,7 @@ export interface UnifiedAddon {
     is_installed: boolean;
     is_enabled?: boolean;
     installed_version?: string | null;
+    available_version?: string | null;
     update_available: boolean;
     has_meta_capability?: boolean;
     has_direct_stream_capability?: boolean;
@@ -51,8 +53,10 @@ interface AddonCardProps {
 export const AddonCard: React.FC<AddonCardProps> = ({ addon, mode = 'all' }) => {
     const {
         toggleAddon,
-        installAddon,
+        customInstallAddon,
         uninstallAddon,
+        checkAddonUpdate,
+        updateAddon,
         setApiKey,
         deleteApiKey,
     } = useAddonStore();
@@ -109,24 +113,80 @@ export const AddonCard: React.FC<AddonCardProps> = ({ addon, mode = 'all' }) => 
     const handleToggle = async () => {
         if (isOperating) return;
         try {
-            await toggleAddon(addon.addon_type, addon.id);
+            await toggleAddon(addon.uid);
         } catch (err: any) {
             setFeedback({ type: 'error', text: err?.message || 'Failed to toggle addon' });
         }
     };
 
-    // ── Install Addon ────────────────────────────────────────────────────────
+    // ── Install Addon (via Manifest URL) ─────────────────────────────────────
     const handleInstall = async () => {
+        if (isOperating) return;
+        if (!addon.manifest_url) {
+            setFeedback({ type: 'error', text: 'Addon manifest URL is unavailable' });
+            return;
+        }
+        setIsOperating(true);
+        setFeedback(null);
+        try {
+            const success = await customInstallAddon(addon.manifest_url);
+            if (!success) {
+                setFeedback({
+                    type: 'error',
+                    text: useAddonStore.getState().error || 'Installation failed',
+                });
+            }
+        } catch (err: any) {
+            setFeedback({ type: 'error', text: err?.message || 'Failed to install addon' });
+        } finally {
+            setIsOperating(false);
+        }
+    };
+
+    // ── Update Installed Addon ───────────────────────────────────────────────
+    const handleUpdate = async () => {
         if (isOperating) return;
         setIsOperating(true);
         setFeedback(null);
         try {
-            const success = await installAddon(addon.addon_type, addon.id);
-            if (!success) {
-                setFeedback({ type: 'error', text: 'Installation failed' });
+            const success = await updateAddon(addon.uid);
+            if (success) {
+                setFeedback({ type: 'success', text: 'Addon updated successfully' });
+            } else {
+                setFeedback({
+                    type: 'error',
+                    text: useAddonStore.getState().error || 'Update failed',
+                });
             }
         } catch (err: any) {
-            setFeedback({ type: 'error', text: err?.message || 'Failed to install addon' });
+            setFeedback({ type: 'error', text: err?.message || 'Failed to update addon' });
+        } finally {
+            setIsOperating(false);
+        }
+    };
+
+    // ── Check Single Addon Update ────────────────────────────────────────────
+    const handleCheckUpdate = async () => {
+        if (isOperating) return;
+        setIsOperating(true);
+        setFeedback(null);
+        try {
+            const info = await checkAddonUpdate(addon.uid);
+            if (!info) {
+                setFeedback({
+                    type: 'error',
+                    text: useAddonStore.getState().error || 'Failed to check updates',
+                });
+            } else if (info.update_available && info.available_version) {
+                setFeedback({
+                    type: 'success',
+                    text: `v${info.available_version} is available`,
+                });
+            } else {
+                setFeedback({ type: 'success', text: 'Already up to date' });
+            }
+        } catch (err: any) {
+            setFeedback({ type: 'error', text: err?.message || 'Failed to check updates' });
         } finally {
             setIsOperating(false);
         }
@@ -138,7 +198,7 @@ export const AddonCard: React.FC<AddonCardProps> = ({ addon, mode = 'all' }) => 
         setIsOperating(true);
         setFeedback(null);
         try {
-            const success = await uninstallAddon(addon.addon_type, addon.id);
+            const success = await uninstallAddon(addon.uid);
             if (!success) {
                 setFeedback({ type: 'error', text: 'Uninstall failed' });
             }
@@ -158,7 +218,7 @@ export const AddonCard: React.FC<AddonCardProps> = ({ addon, mode = 'all' }) => 
         setIsOperating(true);
         setFeedback(null);
         try {
-            const saveSuccess = await setApiKey(addon.addon_type, addon.id, trimmed);
+            const saveSuccess = await setApiKey(addon.uid, trimmed);
             if (saveSuccess) {
                 setFeedback({ type: 'success', text: 'API Key verified and saved successfully!' });
                 setApiKeyInput('');
@@ -182,7 +242,7 @@ export const AddonCard: React.FC<AddonCardProps> = ({ addon, mode = 'all' }) => 
         setIsOperating(true);
         setFeedback(null);
         try {
-            await deleteApiKey(addon.addon_type, addon.id);
+            await deleteApiKey(addon.uid);
             setIsEditingKey(true);
             setFeedback({ type: 'success', text: 'API Key removed' });
         } catch (err: any) {
@@ -228,7 +288,9 @@ export const AddonCard: React.FC<AddonCardProps> = ({ addon, mode = 'all' }) => 
                             {mode === 'installed' && addon.update_available && (
                                 <span className="addon-update-tag">
                                     <RefreshCw size={11} className="spin-on-update" />
-                                    Update Available
+                                    {addon.available_version
+                                        ? `Update v${addon.available_version}`
+                                        : 'Update Available'}
                                 </span>
                             )}
                         </div>
@@ -257,23 +319,37 @@ export const AddonCard: React.FC<AddonCardProps> = ({ addon, mode = 'all' }) => 
 
                             {isMenuOpen && (
                                 <div className="addon-more-menu-dropdown" role="menu">
-                                    {addon.update_available && (
+                                    {addon.update_available ? (
                                         <button
                                             type="button"
                                             role="menuitem"
                                             className="addon-menu-item update"
                                             onClick={() => {
                                                 setIsMenuOpen(false);
-                                                handleInstall();
+                                                handleUpdate();
                                             }}
                                             disabled={isOperating}
                                         >
                                             <RefreshCw size={14} strokeWidth={2} className={isOperating ? 'spin-animation' : ''} />
                                             <span>{isOperating ? 'Updating...' : 'Update Addon'}</span>
                                         </button>
-                                    )}
+                                    ) : addon.manifest_url ? (
+                                        <button
+                                            type="button"
+                                            role="menuitem"
+                                            className="addon-menu-item"
+                                            onClick={() => {
+                                                setIsMenuOpen(false);
+                                                handleCheckUpdate();
+                                            }}
+                                            disabled={isOperating}
+                                        >
+                                            <RefreshCw size={14} strokeWidth={2} className={isOperating ? 'spin-animation' : ''} />
+                                            <span>Check for update</span>
+                                        </button>
+                                    ) : null}
 
-                                    {addon.update_available && addon.manifest_url && (
+                                    {(addon.update_available || addon.manifest_url) && addon.manifest_url && (
                                         <div className="addon-menu-separator" />
                                     )}
 
@@ -347,7 +423,7 @@ export const AddonCard: React.FC<AddonCardProps> = ({ addon, mode = 'all' }) => 
                                 <button
                                     type="button"
                                     className="addon-btn-update"
-                                    onClick={handleInstall}
+                                    onClick={handleUpdate}
                                     disabled={isOperating}
                                     title="Update to latest version"
                                 >

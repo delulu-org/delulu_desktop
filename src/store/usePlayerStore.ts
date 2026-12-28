@@ -13,6 +13,7 @@ import {
     type StreamMetadataPayload,
     type EmbeddedSubtitleTrack,
     type AudioTrackItem,
+    type VideoTrackItem,
     type EpisodeItem,
 } from '@delulu/shell';
 import type { DeluluSkipResponse } from '../utils/delulu-skip';
@@ -30,6 +31,7 @@ import { useSettingsStore } from './useSettingsStore';
 import { useWatchingStore } from './useWatchingStore';
 import { usePlayerMetaStore } from './usePlayerMetaStore';
 import { useStreamStore } from './useStreamStore';
+import { showToast } from '../components/toast';
 
 export interface PlayMediaOptions {
     mediaType: 'movie' | 'tv';
@@ -86,6 +88,10 @@ export interface PlayerStoreState {
     hasAutoSelectedAudio: boolean;
     userHasSelectedAudioTrack: boolean;
 
+    // Video Quality Tracks (HLS variants)
+    videoTracks: VideoTrackItem[];
+    activeVideoTrackId: number | null;
+
     // Subtitles
     subtitles: SubtitleItem[];
     isResolvingSubtitles: boolean;
@@ -138,6 +144,7 @@ export interface PlayerStoreState {
 
     setAudioTrack: (id: number) => Promise<void>;
     autoSelectPreferredAudio: (tracks?: AudioTrackItem[]) => void;
+    setVideoTrack: (id: number) => Promise<void>;
     processStreamMetadata: (meta: StreamMetadataPayload) => void;
 
     saveProgress: (overrideTime?: number) => void;
@@ -149,6 +156,7 @@ export interface PlayerStoreState {
 }
 
 let seekSaveTimer: ReturnType<typeof setTimeout> | null = null;
+let playbackRequestId = 0;
 
 function scheduleProgressSave(targetSec: number, save: (t?: number) => void) {
     if (seekSaveTimer) clearTimeout(seekSaveTimer);
@@ -168,6 +176,8 @@ const PLAYBACK_RESET = {
     activeAudioTrackId: null,
     hasAutoSelectedAudio: false,
     userHasSelectedAudioTrack: false,
+    videoTracks: [] as VideoTrackItem[],
+    activeVideoTrackId: null,
 };
 
 function setPlayerActiveDom(active: boolean) {
@@ -237,6 +247,9 @@ export const usePlayerStore = create<PlayerStoreState>((set, get) => ({
     selectedAudioLang: null,
     hasAutoSelectedAudio: false,
     userHasSelectedAudioTrack: false,
+
+    videoTracks: [],
+    activeVideoTrackId: null,
 
     subtitles: [],
     isResolvingSubtitles: false,
@@ -373,6 +386,13 @@ export const usePlayerStore = create<PlayerStoreState>((set, get) => ({
             .catch((err) => console.warn('[usePlayerStore] setAudioTrack error:', err));
     },
 
+    setVideoTrack: async (id: number) => {
+        set({ activeVideoTrackId: id >= 0 ? id : null });
+        await delulu.player
+            .setVideoTrack(id)
+            .catch((err) => console.warn('[usePlayerStore] setVideoTrack error:', err));
+    },
+
     autoSelectPreferredAudio: (trackList?: AudioTrackItem[]) => {
         if (get().userHasSelectedAudioTrack) return;
         const tracks = trackList || get().audioTracks;
@@ -418,6 +438,15 @@ export const usePlayerStore = create<PlayerStoreState>((set, get) => ({
                 }
             }
         }
+
+        const rawVideo = meta.videoTracks || (meta as any).video_tracks;
+        if (Array.isArray(rawVideo) && rawVideo.length > 0) {
+            const selected = rawVideo.find((t) => t.selected);
+            set({
+                videoTracks: rawVideo,
+                activeVideoTrackId: selected ? selected.id : get().activeVideoTrackId,
+            });
+        }
     },
 
     playMedia: async (options: PlayMediaOptions) => {
@@ -437,6 +466,8 @@ export const usePlayerStore = create<PlayerStoreState>((set, get) => ({
             }
             return;
         }
+
+        const reqId = ++playbackRequestId;
 
         // Stop any currently active playback immediately so stale `onTime` ticks and old audio
         // do not bleed into the next episode/title while metadata and streams resolve.
@@ -501,6 +532,7 @@ export const usePlayerStore = create<PlayerStoreState>((set, get) => ({
                 : Promise.resolve(null);
 
         const [, meta] = await Promise.all([cwPromise, metaPromise]);
+        if (reqId !== playbackRequestId) return;
 
         if (options.mediaType === 'tv' && !isNaN(numId) && numId > 0) {
             seedEpisodeCachesFromMeta(numId, options.seasonNumber, meta);
@@ -569,6 +601,7 @@ export const usePlayerStore = create<PlayerStoreState>((set, get) => ({
         }
 
         const stillSameTitle = () =>
+            reqId === playbackRequestId &&
             get().tmdbId === targetId &&
             get().seasonNumber === options.seasonNumber &&
             get().episodeNumber === options.episodeNumber &&
@@ -743,14 +776,14 @@ export const usePlayerStore = create<PlayerStoreState>((set, get) => ({
     },
 
     playTrailer: async (options) => {
-        useStreamStore.getState().setTrailerStream(options.title, options.trailerUrl || '');
+        const reqId = ++playbackRequestId;
         set({
             isOpen: true,
             isTrailer: true,
             isVideoReady: false,
             isPlaying: true,
             mediaTitle: options.title,
-            mediaSubtitle: 'Trailer',
+            mediaSubtitle: '',
             mediaType: 'movie',
             tmdbId: '',
             posterPath: options.posterPath || null,
@@ -776,9 +809,14 @@ export const usePlayerStore = create<PlayerStoreState>((set, get) => ({
         }
 
         if (!finalUrl) {
+            if (reqId !== playbackRequestId || !get().isOpen || !get().isTrailer) return;
             console.warn('[usePlayerStore] No trailer stream URL found');
+            await get().closePlayer();
+            showToast('No playable trailer found.', { variant: 'error' });
             return;
         }
+
+        if (reqId !== playbackRequestId || !get().isOpen || !get().isTrailer) return;
 
         useStreamStore.getState().setTrailerStream(options.title, finalUrl);
         set({ zoom: 0 });

@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { Lock, Trash2, Shuffle } from 'lucide-react';
+import { Lock, Trash2, Shuffle, X } from 'lucide-react';
 import { ProfileAvatar, isCustomAvatarUrl } from '../../common_comps/profile_avatar/ProfileAvatar';
 import { PinModal } from './PinModal';
 import { ProfileData } from './types';
@@ -38,7 +38,9 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
         isCustomAvatarUrl(currentAvatarSeed) ? currentAvatarSeed : ''
     );
     const trimmedCustomUrl = customAvatarUrl.trim();
-    const liveSeed = trimmedCustomUrl
+    const hasValidCustomUrl = isCustomAvatarUrl(trimmedCustomUrl);
+    const isInvalidCustomUrl = trimmedCustomUrl.length > 0 && !hasValidCustomUrl;
+    const liveSeed = hasValidCustomUrl
         ? trimmedCustomUrl
         : seedVariation > 0
           ? `${name.trim() || profile.name}_${seedVariation}`
@@ -85,6 +87,10 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
         e.preventDefault();
         const trimmed = name.trim();
         if (!trimmed || isLoading) return;
+        if (isInvalidCustomUrl) {
+            setErrorMsg('Avatar URL must start with https://');
+            return;
+        }
 
         const pinString = pinDigits.join('');
         const willSetNewPin = !hadPin && isPinEnabled && pinString.length === 4;
@@ -139,86 +145,108 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
     };
 
     const enteredPinLength = pinDigits.join('').length;
-    const canSubmit = name.trim().length > 0 && (hadPin || !isPinEnabled || enteredPinLength === 4);
+    const canSubmit =
+        name.trim().length > 0 &&
+        !isInvalidCustomUrl &&
+        (hadPin || !isPinEnabled || enteredPinLength === 4);
 
     return (
         <div className="add-modal-overlay" onClick={onClose}>
             <div className="add-modal-card" onClick={(e) => e.stopPropagation()}>
                 <div className="add-modal-header">
                     <h3 className="add-modal-title">Edit Profile</h3>
+                    <button
+                        type="button"
+                        className="modal-close-icon-btn"
+                        onClick={onClose}
+                        aria-label="Close"
+                    >
+                        <X size={16} />
+                    </button>
                 </div>
 
                 <form onSubmit={handleSubmit} className="add-modal-form">
-                    {/* Profile Circle with Live Blobatar */}
-                    <div className="create-avatar-wrapper">
-                        <div className="create-avatar-circle has-avatar">
-                            <ProfileAvatar
-                                seed={liveSeed || 'profile'}
-                                size={104}
-                                className="create-blobatar-preview"
-                            />
+                    <div className="modal-identity-row">
+                        <div className="modal-avatar-wrap">
+                            <div className="create-avatar-circle has-avatar">
+                                <ProfileAvatar
+                                    seed={liveSeed || 'profile'}
+                                    size={64}
+                                    className="create-blobatar-preview"
+                                />
+                            </div>
+
+                            {!hasValidCustomUrl && (
+                                <button
+                                    type="button"
+                                    className="modal-shuffle-badge"
+                                    onClick={() => {
+                                        setCustomAvatarUrl('');
+                                        setSeedVariation((prev) => prev + 1);
+                                    }}
+                                    title="Shuffle style"
+                                >
+                                    <Shuffle size={12} />
+                                </button>
+                            )}
                         </div>
 
-                        <button
-                            type="button"
-                            className="randomize-avatar-btn"
-                            onClick={() => {
-                                setCustomAvatarUrl('');
-                                setSeedVariation((prev) => prev + 1);
-                            }}
-                            title="Generate another avatar variation"
-                        >
-                            <Shuffle size={13} />
-                            <span>Shuffle style</span>
-                        </button>
+                        <div className="modal-identity-input-col">
+                            <label className="modal-field-label">Name</label>
+                            <input
+                                type="text"
+                                className="modal-underline-input"
+                                placeholder="e.g. Ada"
+                                value={name}
+                                onChange={(e) => setName(e.target.value)}
+                                autoFocus
+                                maxLength={24}
+                            />
+                        </div>
                     </div>
 
-                    <input
-                        type="text"
-                        className="add-modal-input"
-                        placeholder="Profile Name"
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                        autoFocus
-                        maxLength={24}
-                    />
-
+                    <label className="modal-field-label">Avatar URL (optional)</label>
                     <input
                         type="url"
-                        className="add-modal-input"
-                        placeholder="Custom Avatar URL (optional https://...)"
+                        className="modal-underline-input"
+                        placeholder="https://..."
                         value={customAvatarUrl}
                         onChange={(e) => setCustomAvatarUrl(e.target.value)}
                         maxLength={512}
                     />
+                    {isInvalidCustomUrl && (
+                        <span className="modal-url-hint">Must start with https://</span>
+                    )}
 
                     {/* 4-digit PIN setup section (only show digit boxes when adding a new PIN) */}
                     {!isPinEnabled ? (
                         <button
                             type="button"
-                            className="set-pin-toggle-btn"
+                            className="modal-pin-toggle-row"
                             onClick={() => {
                                 setIsPinEnabled(true);
                                 setTimeout(() => pinInputRefs.current[0]?.focus(), 60);
                             }}
                         >
-                            <Lock size={14} />
-                            <span>Set 4-digit PIN (Optional)</span>
+                            <span className="modal-pin-toggle-left">
+                                <Lock size={14} />
+                                <span>4-digit PIN</span>
+                            </span>
+                            <span className="modal-pin-toggle-tag">Optional</span>
                         </button>
                     ) : hadPin ? (
-                        <div className="pin-setup-section" style={{ padding: '10px 14px' }}>
-                            <div className="pin-setup-header" style={{ marginBottom: 0 }}>
-                                <span className="pin-setup-label">
-                                    <Lock size={13} /> PIN Protected
-                                </span>
-                                <button
-                                    type="button"
-                                    className="pin-remove-btn"
-                                    onClick={() => setIsPinEnabled(false)}
-                                >
-                                    Remove PIN
-                                </button>
-                            </div>
+                        <div className="modal-pin-toggle-row" style={{ cursor: 'default' }}>
+                            <span className="modal-pin-toggle-left" style={{ color: 'rgba(255, 255, 255, 0.85)' }}>
+                                <Lock size={14} />
+                                <span>PIN Protected</span>
+                            </span>
+                            <button
+                                type="button"
+                                className="pin-remove-btn"
+                                onClick={() => setIsPinEnabled(false)}
+                            >
+                                Remove PIN
+                            </button>
                         </div>
                     ) : (
                         <div className="pin-setup-section">

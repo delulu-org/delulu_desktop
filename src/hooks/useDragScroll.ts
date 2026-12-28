@@ -1,9 +1,17 @@
-import { useEffect, type RefObject } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
 
 /** Enables click-and-drag horizontal scrolling on a scrollable container while suppressing accidental card clicks after a drag. */
 export function useDragScroll(ref: RefObject<HTMLElement | null>): void {
+    const attachedElRef = useRef<HTMLElement | null>(null);
+    const cleanupRef = useRef<(() => void) | null>(null);
+
     useEffect(() => {
         const el = ref.current;
+        if (el === attachedElRef.current) return;
+
+        cleanupRef.current?.();
+        cleanupRef.current = null;
+        attachedElRef.current = el;
         if (!el) return;
 
         let isDown = false;
@@ -61,11 +69,19 @@ export function useDragScroll(ref: RefObject<HTMLElement | null>): void {
         window.addEventListener('mousemove', onMouseMove);
         window.addEventListener('mouseup', onMouseUp);
 
-        return () => {
+        cleanupRef.current = () => {
             el.removeEventListener('dragstart', onDragStart);
             el.removeEventListener('mousedown', onMouseDown);
             window.removeEventListener('mousemove', onMouseMove);
             window.removeEventListener('mouseup', onMouseUp);
         };
-    }, [ref]);
+    });
+
+    useEffect(() => {
+        return () => {
+            cleanupRef.current?.();
+            cleanupRef.current = null;
+            attachedElRef.current = null;
+        };
+    }, []);
 }

@@ -254,6 +254,10 @@ export const useLibraryStore = create<LibraryStore>((set, get) => ({
     },
 
     fetchLibraryCards: async (limit, offset, force = false) => {
+        if (inFlightIdsFetch) {
+            await inFlightIdsFetch;
+        }
+
         const {
             watchlistCards,
             favoriteCards,
@@ -285,10 +289,7 @@ export const useLibraryStore = create<LibraryStore>((set, get) => ({
         }
 
         set({
-            isLoadingCards:
-                watchlistCards.length === 0 &&
-                favoriteCards.length === 0 &&
-                watchedCards.length === 0,
+            isLoadingCards: !hasFetchedLibrary || force,
         });
 
         const promise = (async () => {

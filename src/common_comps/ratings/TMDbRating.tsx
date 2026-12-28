@@ -1,4 +1,4 @@
-import './TMDbRating.css';
+import './ratings.css';
 
 interface TMDbRatingProps {
     rating: string | number;

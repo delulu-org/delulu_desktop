@@ -5,12 +5,15 @@
 .season-dropdown-container {
     position: relative;
     margin-bottom: 28px;
+    min-width: 0;
+    max-width: 100%;
 }
 
 .season-dropdown-trigger {
     display: inline-flex;
     align-items: center;
     gap: 10px;
+    max-width: 100%;
     padding: 12px 20px;
     background: rgba(255, 255, 255, 0.06);
     backdrop-filter: blur(10px);
@@ -33,9 +36,14 @@
 
 .season-dropdown-label {
     letter-spacing: 0.01em;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .season-dropdown-arrow {
+    flex-shrink: 0;
     opacity: 0.6;
     transition: transform 0.2s ease;
 }
@@ -50,6 +58,8 @@
     top: calc(100% + 12px);
     left: 0;
     min-width: 280px;
+    width: max-content;
+    max-width: min(440px, 85vw);
     background: rgba(18, 18, 18, 0.85);
     backdrop-filter: blur(28px);
     -webkit-backdrop-filter: blur(28px);
@@ -119,6 +129,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 16px;
     width: 100%;
     padding: 12px 16px;
     margin-bottom: 2px;
@@ -220,7 +231,17 @@
     }
 }
 
+.season-item-name {
+    min-width: 0;
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
 .season-episode-count {
+    flex-shrink: 0;
+    white-space: nowrap;
     font-size: 0.8rem;
     color: rgba(255, 255, 255, 0.35);
     transition: color 0.2s ease;

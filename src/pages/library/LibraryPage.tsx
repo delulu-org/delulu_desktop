@@ -15,12 +15,15 @@ export const LibraryPage: React.FC = () => {
     const favoriteCards = useLibraryStore((s) => s.favoriteCards);
     const watchedCards = useLibraryStore((s) => s.watchedCards);
     const isLoadingCards = useLibraryStore((s) => s.isLoadingCards);
+    const hasFetchedLibrary = useLibraryStore((s) => s.hasFetchedLibrary);
 
     const fetchLibraryCards = useLibraryStore((s) => s.fetchLibraryCards);
 
     useEffect(() => {
-        fetchLibraryCards();
-    }, [fetchLibraryCards]);
+        if (!hasFetchedLibrary) {
+            fetchLibraryCards();
+        }
+    }, [hasFetchedLibrary, fetchLibraryCards]);
 
     const activeCards =
         activeTab === 'watchlist'
@@ -79,7 +82,7 @@ export const LibraryPage: React.FC = () => {
                 </header>
 
                 {/* Content Area */}
-                {isLoadingCards && activeCards.length === 0 ? (
+                {(isLoadingCards || !hasFetchedLibrary) && activeCards.length === 0 ? (
                     <div className="library-grid">
                         {Array.from({ length: Math.min(Math.max(currentCount, 6), 18) }).map((_, i) => (
                             <div key={i} className="library-skeleton-card" />

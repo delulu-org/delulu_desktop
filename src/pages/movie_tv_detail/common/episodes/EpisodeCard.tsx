@@ -1,11 +1,12 @@
 import React, { forwardRef, useState, useRef, useEffect, useCallback } from 'react';
 import { Play, Check, CheckCheck, MoreVertical } from 'lucide-react';
 import type { EpisodeItem } from '@delulu/shell';
-import { TMDbRating, ImdbRating } from '../../../../common_comps';
+import { RatingBadges } from '../../../../common_comps';
 import './EpisodeCard.css';
 
 export interface EpisodeCardProps {
     episode: EpisodeItem;
+    fallbackImage?: string | null;
     isSelected?: boolean;
     onClick?: (episode: EpisodeItem) => void;
     imdbRating?: number | null;
@@ -52,6 +53,7 @@ export const EpisodeCard = forwardRef<HTMLDivElement, EpisodeCardProps>(
     (
         {
             episode,
+            fallbackImage,
             isSelected = false,
             onClick,
             imdbRating,
@@ -135,10 +137,11 @@ export const EpisodeCard = forwardRef<HTMLDivElement, EpisodeCardProps>(
             };
         }, [isMenuOpen]);
 
-        const stillUrl = episode.still_path
-            ? episode.still_path.startsWith('http')
-                ? episode.still_path
-                : `https://image.tmdb.org/t/p/w300${episode.still_path}`
+        const rawImg = episode.still_path || fallbackImage || '';
+        const stillUrl = rawImg
+            ? rawImg.startsWith('http')
+                ? rawImg
+                : `https://image.tmdb.org/t/p/${episode.still_path ? 'w300' : 'w780'}${rawImg}`
             : '';
 
         const handleClick = () => {
@@ -322,12 +325,13 @@ export const EpisodeCard = forwardRef<HTMLDivElement, EpisodeCardProps>(
                     </div>
 
                     <div className="episode-meta">
-                        {episode.rating != null && episode.rating > 0 && (
-                            <TMDbRating rating={episode.rating} className="episode-tmdb-rating" />
-                        )}
-                        {imdbRating != null && imdbRating > 0 && (
-                            <ImdbRating rating={imdbRating} className="episode-imdb-rating" />
-                        )}
+                        <RatingBadges
+                            tmdb={episode.rating}
+                            imdb={imdbRating}
+                            size="sm"
+                            tmdbClassName="episode-tmdb-rating"
+                            imdbClassName="episode-imdb-rating"
+                        />
                         <span className="episode-runtime">
                             {formatRuntime(episode.runtime)}
                         </span>

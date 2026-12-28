@@ -33,6 +33,7 @@ export const LogoLoaderStatus: React.FC<LogoLoaderStatusProps> = ({ isReady }) =
     const fallbackNotification = useStreamStore((s) => s.fallbackNotification);
     const isBuffering = usePlayerStore((s) => s.isBuffering);
     const isVideoReady = usePlayerStore((s) => s.isVideoReady);
+    const isTrailer = usePlayerStore((s) => s.isTrailer);
 
     const [wordIndex, setWordIndex] = useState(0);
 
@@ -47,7 +48,11 @@ export const LogoLoaderStatus: React.FC<LogoLoaderStatusProps> = ({ isReady }) =
 
     // Determine current status message
     let statusText = '';
-    if (isResolvingStreams) {
+    if (isTrailer) {
+        if (isBuffering && isVideoReady) {
+            statusText = 'Buffering...';
+        }
+    } else if (isResolvingStreams) {
         statusText = `${FUN_WORDS[wordIndex]}...`;
     } else if (fallbackNotification) {
         statusText = fallbackNotification;

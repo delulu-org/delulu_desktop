@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { open as openExternalUrl } from '@tauri-apps/plugin-shell';
 import { ProfileAvatar } from '../../../common_comps/profile_avatar/ProfileAvatar';
 import { useActiveProfileStore } from '../../../store/useActiveProfileStore';
 import { useAccountStore } from '../../../store/useAccountStore';
@@ -92,6 +93,17 @@ export const GeneralTab: React.FC = () => {
                         >
                             {isLoggingOut ? 'Signing out...' : (isCloudAccount ? 'Sign out' : 'Log in / Sign up')}
                         </button>
+                        {isCloudAccount && (
+                            <button
+                                type="button"
+                                className="general-action-btn general-btn-auth is-signout"
+                                onClick={() => {
+                                    void openExternalUrl('https://delusion.tech/support#delete-account');
+                                }}
+                            >
+                                Delete account
+                            </button>
+                        )}
                     </div>
                     {logoutError && (
                         <span style={{ color: '#ef4444', fontSize: '12px', marginTop: '6px' }}>

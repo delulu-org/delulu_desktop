@@ -14,18 +14,18 @@ jobs:
     runs-on: windows-latest
     steps:
       - name: Checkout delulu_desktop
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           path: delulu_desktop
 
       - name: Checkout delulu_shell_lib
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: delulu-org/delulu_shell_lib
           path: delulu_shell_lib
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -66,6 +66,7 @@ jobs:
           DELULU_OFFICIAL_PUBKEY: ${{ secrets.DELULU_OFFICIAL_PUBKEY }}
           DELULU_GATEWAY_URL: ${{ secrets.DELULU_GATEWAY_URL }}
           DELULU_HMAC_SECRET: ${{ secrets.DELULU_HMAC_SECRET }}
+          DELULU_SEARCH_KEY: ${{ secrets.DELULU_SEARCH_KEY }}
           DELULU_SUPABASE_URL: ${{ secrets.DELULU_SUPABASE_URL }}
           DELULU_SUPABASE_ANON_KEY: ${{ secrets.DELULU_SUPABASE_ANON_KEY }}
           DELULU_SENTRY_DSN: ${{ secrets.DELULU_SENTRY_DSN }}
