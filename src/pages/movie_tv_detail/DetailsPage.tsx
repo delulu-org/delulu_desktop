@@ -5,6 +5,7 @@ import { useMetaStore } from '../../store/useMetaStore';
 import { usePlayerStore } from '../../store/usePlayerStore';
 import { useStreamStore } from '../../store/useStreamStore';
 import { useWatchingStore } from '../../store/useWatchingStore';
+import { useAddonStore } from '../../store/useAddonStore';
 import { resolveTvTargetEpisode } from '../../utils/continueWatching';
 import { BackButton } from './common/buttons';
 import { DetailHero } from './common/hero';
@@ -168,6 +169,7 @@ export const DetailsPage: React.FC = () => {
             episodeNumber = savedEpisode || 1;
         }
 
+        if (!useAddonStore.getState().hasStreamAddon()) return;
         usePlayerStore.getState().playMedia({
             mediaType: details.media_type,
             id: details.id,
@@ -197,7 +199,7 @@ export const DetailsPage: React.FC = () => {
         episodeNum: number,
         _episodeName?: string
     ) => {
-        if (!details) return;
+        if (!details || !useAddonStore.getState().hasStreamAddon()) return;
         usePlayerStore.getState().playMedia({
             mediaType: 'tv',
             id: details.id,

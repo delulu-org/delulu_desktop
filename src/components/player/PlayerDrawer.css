@@ -30,7 +30,7 @@
 .player-drawer-head {
     min-height: 58px;
     flex-shrink: 0;
-    padding: 18px 96px 14px 14px;
+    padding: 18px 136px 14px 14px;
     display: flex;
     align-items: center;
     gap: 8px;
@@ -56,6 +56,8 @@
 }
 
 .player-drawer-title {
+    min-width: 0;
+    flex: 1;
     font-size: 1.15rem;
     font-weight: 600;
     color: #ffffff;

@@ -123,6 +123,7 @@ export interface StreamStoreState {
         episodeNumber?: number;
         autoPlaySource: boolean;
         preferDrawer?: boolean;
+        hasInitialStream?: boolean;
     }) => void;
     resolveStreams: (params: {
         mediaType: 'movie' | 'tv';
@@ -179,10 +180,45 @@ export const useStreamStore = create<StreamStoreState>((set, get) => ({
         episodeNumber,
         autoPlaySource,
         preferDrawer = false,
+        hasInitialStream = false,
     }) => {
         refreshGeneration += 1;
         resolutionGeneration += 1;
         clearRefreshUiTimer();
+
+        if (hasInitialStream) {
+            const cur = get();
+            const sameTarget =
+                cur.resolvingMediaType === mediaType &&
+                cur.resolvingTmdbId === tmdbId &&
+                cur.resolvingSeason === seasonNumber &&
+                cur.resolvingEpisode === episodeNumber &&
+                cur.availableStreams.length > 0;
+            set({
+                resolvingMediaType: mediaType,
+                resolvingTmdbId: tmdbId,
+                resolvingSeason: seasonNumber,
+                resolvingEpisode: episodeNumber,
+                lastResolvedAt: sameTarget ? cur.lastResolvedAt : 0,
+                isResolvingStreams: false,
+                isBackgroundResolving: false,
+                isRefreshingStreams: false,
+                showRefreshingUi: false,
+                refreshError: null,
+                isSourcePickerOpen: false,
+                isDrawerOpen: false,
+                preferDrawer,
+                isAutoFallingBack: false,
+                fallbackNotification: null,
+                failedStreamKeys: sameTarget ? cur.failedStreamKeys : new Set<string>(),
+                availableStreams: sameTarget ? cur.availableStreams : [],
+                rankedStreams: sameTarget ? cur.rankedStreams : [],
+                currentStream: preferDrawer ? cur.currentStream : null,
+                resolutionError: null,
+            });
+            return;
+        }
+
         set({
             resolvingMediaType: mediaType,
             resolvingTmdbId: tmdbId,

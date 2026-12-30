@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { engineApi, type HomeFeed, type MediaCard, type HeroItem } from '@delulu/shell';
 import { usePlayerStore } from '../../store/usePlayerStore';
+import { useAddonStore } from '../../store/useAddonStore';
 import { useWatchingStore, type ContinueWatchingItem } from '../../store/useWatchingStore';
 import { Hero } from './hero';
 import { ContinueWatching } from './continue_watching';
@@ -41,6 +42,10 @@ export function Home() {
     };
 
     const handleResume = (item: ContinueWatchingItem) => {
+        if (!useAddonStore.getState().hasStreamAddon()) {
+            navigate(`/details/${item.media_type}/${item.id}`);
+            return;
+        }
         usePlayerStore.getState().playMedia({
             mediaType: item.media_type,
             id: item.id,

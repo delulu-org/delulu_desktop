@@ -17,6 +17,7 @@ import {
     resolveNextAiredEpisode,
 } from '../utils/continueWatching';
 import { useLibraryStore } from './useLibraryStore';
+import { usePlayerMetaStore } from './usePlayerMetaStore';
 
 export interface ContinueWatchingItem {
     id: number;
@@ -200,11 +201,31 @@ export const useWatchingStore = create<WatchingStore>((set, get) => ({
                     })
                 );
 
+                const validCards = cards.filter((c): c is ContinueWatchingItem => c !== null);
                 set({
-                    items: cards.filter((c): c is ContinueWatchingItem => c !== null),
+                    items: validCards,
                     hasFetched: true,
                     isLoading: false,
                 });
+
+                // Pre-warm player metadata for all Continue Watching items with bounded
+                // concurrency so resuming from cold start doesn't wait on upstream fetches.
+                const { fetchPlayerMeta } = usePlayerMetaStore.getState();
+                let nextIdx = 0;
+                const workerCount = Math.min(4, validCards.length);
+                for (let w = 0; w < workerCount; w++) {
+                    void (async () => {
+                        while (nextIdx < validCards.length) {
+                            const item = validCards[nextIdx++];
+                            await fetchPlayerMeta(
+                                item.media_type,
+                                item.id,
+                                item.media_type === 'tv' ? item.season_number : undefined,
+                                item.media_type === 'tv' ? item.episode_number : undefined,
+                            ).catch(() => {});
+                        }
+                    })();
+                }
             } catch (err) {
                 console.warn('[useWatchingStore] Failed to fetch continue watching:', err);
                 set({ hasFetched: true, isLoading: false });

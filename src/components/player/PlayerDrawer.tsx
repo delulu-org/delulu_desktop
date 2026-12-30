@@ -59,6 +59,7 @@ export const PlayerDrawer: React.FC = () => {
     const [visibleCount, setVisibleCount] = useState(INITIAL_BATCH);
     const bodyRef = useRef<HTMLDivElement | null>(null);
     const sentinelRef = useRef<HTMLDivElement | null>(null);
+    const switchingEpisodeRef = useRef(false);
 
     // Reset filter and view when media/episode changes
     useEffect(() => {
@@ -68,8 +69,12 @@ export const PlayerDrawer: React.FC = () => {
 
     // Reset back to streams view (and playing episode streams if user browsed away) when drawer closes
     useEffect(() => {
-        if (isOpen) return;
+        if (isOpen) {
+            switchingEpisodeRef.current = false;
+            return;
+        }
         setDrawerView('streams');
+        if (switchingEpisodeRef.current) return;
         if (
             mediaType === 'tv' &&
             seasonNumber !== undefined &&
@@ -131,6 +136,7 @@ export const PlayerDrawer: React.FC = () => {
                 (resolvingSeason !== seasonNumber || resolvingEpisode !== episodeNumber);
 
             if (isDifferentEpisode) {
+                switchingEpisodeRef.current = true;
                 saveProgress();
                 void playMedia({
                     mediaType: 'tv',

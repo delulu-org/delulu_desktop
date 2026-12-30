@@ -29,6 +29,8 @@ interface LogoLoaderStatusProps {
 export const LogoLoaderStatus: React.FC<LogoLoaderStatusProps> = ({ isReady }) => {
     const isResolvingStreams = useStreamStore((s) => s.isResolvingStreams);
     const currentStream = useStreamStore((s) => s.currentStream);
+    const resolutionError = useStreamStore((s) => s.resolutionError);
+    const hasAvailableStreams = useStreamStore((s) => s.availableStreams.length > 0);
     const isAutoFallingBack = useStreamStore((s) => s.isAutoFallingBack);
     const fallbackNotification = useStreamStore((s) => s.fallbackNotification);
     const isBuffering = usePlayerStore((s) => s.isBuffering);
@@ -58,12 +60,14 @@ export const LogoLoaderStatus: React.FC<LogoLoaderStatusProps> = ({ isReady }) =
         statusText = fallbackNotification;
     } else if (isAutoFallingBack) {
         statusText = 'Switching to alternative source...';
+    } else if (resolutionError && !currentStream) {
+        statusText = resolutionError;
     } else if (!isVideoReady && currentStream) {
         statusText = 'Connecting to stream...';
     } else if (isBuffering && isVideoReady) {
         statusText = 'Buffering...';
-    } else if (!isVideoReady) {
-        statusText = 'Loading stream...';
+    } else if (!isVideoReady && hasAvailableStreams) {
+        statusText = 'Select a source';
     }
 
     if (!statusText || (isReady && !isBuffering)) return null;

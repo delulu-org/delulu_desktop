@@ -90,6 +90,39 @@
   pointer-events: none;
 }
 
+.frame-menu-item.is-disabled.is-status {
+  opacity: 1;
+  color: #ffffff;
+  font-weight: 500;
+}
+
+.frame-menu-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin: 0 4px;
+}
+
+.frame-menu-status-dot.is-online {
+  background: #3ba55c;
+  box-shadow: 0 0 8px rgba(59, 165, 92, 0.7);
+}
+
+.frame-menu-status-dot.is-paused {
+  background: #f0b232;
+  box-shadow: 0 0 8px rgba(240, 178, 50, 0.6);
+}
+
+.frame-menu-status-dot.is-offline {
+  background: #ed4245;
+  box-shadow: 0 0 8px rgba(237, 66, 69, 0.55);
+}
+
+.frame-menu-status-dot.is-off {
+  background: rgba(255, 255, 255, 0.35);
+}
+
 .frame-menu-left {
   display: flex;
   align-items: center;

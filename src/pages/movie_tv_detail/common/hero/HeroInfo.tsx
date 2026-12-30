@@ -11,6 +11,7 @@ import { useLibraryStore } from '../../../../store/useLibraryStore';
 import { useWatchingStore } from '../../../../store/useWatchingStore';
 import { useMetaStore } from '../../../../store/useMetaStore';
 import { useStreamStore } from '../../../../store/useStreamStore';
+import { useAddonStore } from '../../../../store/useAddonStore';
 import { EpisodeSection } from '../episodes';
 import { CastRow } from '../cast';
 import type { DetailsPayload, VideoItem } from '@delulu/shell';
@@ -45,6 +46,13 @@ export const HeroInfo: React.FC<HeroInfoProps> = ({
     const isFavorite = useLibraryStore((s) => s.favoriteIds.has(itemKey));
     const metaStatus = useWatchingStore((s) => s.watchedMeta.get(itemKey));
     const isWatched = metaStatus?.watched?.title_watched ?? false;
+    const hasStreamAddon = useAddonStore(
+        (s) =>
+            s.isInitialized &&
+            s.installedAddons.some(
+                (a) => a.is_enabled && (a.has_direct_stream_capability || a.has_torrent_capability),
+            ),
+    );
     const toggleWatchlist = useLibraryStore((s) => s.toggleWatchlist);
     const toggleFavorite = useLibraryStore((s) => s.toggleFavorite);
     const toggleTitleWatched = useWatchingStore((s) => s.toggleTitleWatched);
@@ -187,7 +195,9 @@ export const HeroInfo: React.FC<HeroInfoProps> = ({
 
             {/* Action Buttons */}
             <div className="details-actions">
-                <DetailPlayBtn onClick={onPlay} label={playLabel} isLoading={isResolving} disabled={isResolving} />
+                {hasStreamAddon && (
+                    <DetailPlayBtn onClick={onPlay} label={playLabel} isLoading={isResolving} disabled={isResolving} />
+                )}
                 <DetailTrailerBtn videos={details.videos} onSelectVideo={onTrailerSelect} />
                 <DetailWatchlistBtn isActive={isInWatchlist} onToggle={handleWatchlistToggle} />
                 <DetailFavoritesBtn isActive={isFavorite} onToggle={handleFavoriteToggle} />

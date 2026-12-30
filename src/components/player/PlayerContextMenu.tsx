@@ -9,6 +9,8 @@ import React, {
 } from "react";
 import { Check, ChevronRight } from "lucide-react";
 import { createPortal } from "react-dom";
+import { delulu, type PresenceStatus } from "@delulu/shell";
+import { useSettingsStore } from "../../store/useSettingsStore";
 import "./PlayerContextMenu.css";
 
 export interface ContextMenuItem {
@@ -17,6 +19,7 @@ export interface ContextMenuItem {
   shortcut?: string;
   checked?: boolean;
   disabled?: boolean;
+  statusTone?: "online" | "paused" | "offline" | "off";
   divider?: boolean;
   onClick?: () => void;
   items?: ContextMenuItem[];
@@ -273,7 +276,7 @@ const MenuList: React.FC<MenuListProps> = memo(function MenuList({
               type="button"
               className={`frame-menu-item ${isSubmenuOpen ? "is-submenu-open" : ""} ${
                 item.disabled ? "is-disabled" : ""
-              }`}
+              } ${item.statusTone && item.disabled ? "is-status" : ""}`}
               onClick={(e) => {
                 e.stopPropagation();
                 if (hasChildren) {
@@ -288,14 +291,21 @@ const MenuList: React.FC<MenuListProps> = memo(function MenuList({
               }}
             >
               <div className="frame-menu-left">
-                {hasAnyCheckable &&
+                {item.statusTone ? (
+                  <span
+                    className={`frame-menu-status-dot is-${item.statusTone}`}
+                    aria-hidden="true"
+                  />
+                ) : (
+                  hasAnyCheckable &&
                   (item.checked ? (
                     <span className="frame-menu-check">
                       <Check size={15} strokeWidth={2.5} />
                     </span>
                   ) : (
                     <span className="frame-menu-check-placeholder" />
-                  ))}
+                  ))
+                )}
                 <span className="frame-menu-label">{item.label}</span>
               </div>
 
@@ -344,6 +354,37 @@ export const PlayerContextMenu: React.FC<PlayerContextMenuProps> = memo(
     showToast,
   }) {
     const menuRef = useRef<HTMLDivElement>(null);
+    const updateProfilePreferences = useSettingsStore((s) => s.updateProfilePreferences);
+    const showDiscordActivity = useSettingsStore(
+      (s) => s.preferences?.show_discord_activity ?? true
+    );
+    const [presenceStatus, setPresenceStatus] = useState<PresenceStatus | null>(null);
+
+    const refreshPresenceStatus = useCallback(() => {
+      void delulu.player
+        .getPresenceStatus()
+        .then(setPresenceStatus)
+        .catch(() => {});
+    }, []);
+
+    useEffect(() => {
+      refreshPresenceStatus();
+    }, [refreshPresenceStatus]);
+
+    const setDiscordEnabled = useCallback(
+      async (enabled: boolean) => {
+        try {
+          await delulu.player.setPresenceEnabled(enabled);
+          await updateProfilePreferences({ show_discord_activity: enabled });
+          refreshPresenceStatus();
+          showToast?.(`Discord Presence: ${enabled ? "On" : "Off"}`);
+        } catch {
+          showToast?.("Failed to update Discord Presence");
+        }
+      },
+      [updateProfilePreferences, refreshPresenceStatus, showToast]
+    );
+
     const [adjustedPos, setAdjustedPos] = useState(() => ({
       x: Math.max(12, Math.min(x, window.innerWidth - 265)),
       y: Math.max(12, Math.min(y, window.innerHeight - 360)),
@@ -743,6 +784,56 @@ export const PlayerContextMenu: React.FC<PlayerContextMenuProps> = memo(
         },
         { id: "div-main-1", divider: true },
         {
+          id: "discord-presence",
+          label: "Discord Presence",
+          statusTone: !showDiscordActivity
+            ? "off"
+            : presenceStatus?.showing
+            ? "online"
+            : presenceStatus?.connected
+            ? "paused"
+            : "offline",
+          items: [
+            {
+              id: "discord-status",
+              label: !showDiscordActivity
+                ? "Status: Off"
+                : presenceStatus === null
+                ? "Status: Checking..."
+                : presenceStatus.showing
+                ? "Status: Connected"
+                : presenceStatus.connected
+                ? "Status: Paused"
+                : "Status: Not connected",
+              statusTone: !showDiscordActivity
+                ? "off"
+                : presenceStatus?.showing
+                ? "online"
+                : presenceStatus?.connected
+                ? "paused"
+                : "offline",
+              disabled: true,
+            },
+            { id: "discord-div-1", divider: true },
+            {
+              id: "discord-on",
+              label: "On",
+              checked: showDiscordActivity,
+              onClick: () => {
+                void setDiscordEnabled(true);
+              },
+            },
+            {
+              id: "discord-off",
+              label: "Off",
+              checked: !showDiscordActivity,
+              onClick: () => {
+                void setDiscordEnabled(false);
+              },
+            },
+          ],
+        },
+        {
           id: "action-screenshot",
           label: "Take Screenshot",
           shortcut: "S",
@@ -774,6 +865,9 @@ export const PlayerContextMenu: React.FC<PlayerContextMenuProps> = memo(
       currentZoomScale,
       toggleFullscreen,
       showToast,
+      showDiscordActivity,
+      presenceStatus,
+      setDiscordEnabled,
     ]);
 
     return (

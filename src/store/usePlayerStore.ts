@@ -559,6 +559,7 @@ export const usePlayerStore = create<PlayerStoreState>((set, get) => ({
             episodeNumber: options.episodeNumber,
             autoPlaySource,
             preferDrawer: stayInPlayer,
+            hasInitialStream: Boolean(options.initialStream),
         });
 
         set({
@@ -868,6 +869,11 @@ export const usePlayerStore = create<PlayerStoreState>((set, get) => ({
 
         const fullTitle = mediaSubtitle ? `${mediaTitle} - ${mediaSubtitle}` : mediaTitle;
         const autoPlaySource = prefs.auto_play_source ?? false;
+        const { posterPath, releaseYear } = get();
+        const episodeName =
+            mediaType === 'tv' && mediaSubtitle?.includes(' • ')
+                ? mediaSubtitle.split(' • ').slice(1).join(' • ')
+                : null;
 
         try {
             await delulu.player.load(finalUrl, fullTitle);
@@ -882,6 +888,18 @@ export const usePlayerStore = create<PlayerStoreState>((set, get) => ({
                 .setResolutionError(`Player error: ${err?.message || err}`);
             return;
         }
+
+        void delulu.player
+            .setPresenceMedia({
+                title: mediaTitle,
+                mediaType: mediaType ?? undefined,
+                seasonNumber: seasonNumber ?? null,
+                episodeNumber: episodeNumber ?? null,
+                episodeName,
+                posterUrl: posterPath,
+                releaseYear,
+            })
+            .catch(() => {});
 
         if (prefs.auto_load_subtitles && currentSubs.length > 0) {
             get().autoSelectPreferredSubtitle(prefs.preferred_sub_lang, currentSubs);
