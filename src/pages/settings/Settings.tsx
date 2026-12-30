@@ -38,7 +38,6 @@ export const Settings: React.FC = () => {
     const [searchParams, setSearchParams] = useSearchParams();
     const [activeTab, setActiveTab] = useState<SettingsTabId>('general');
     const isManualScroll = useRef(false);
-    const pendingTabRef = useRef<SettingsTabId | null>(null);
 
     useEffect(() => {
         void useSettingsStore.getState().fetchPreferences();
@@ -49,33 +48,34 @@ export const Settings: React.FC = () => {
         const tabParam = searchParams.get('tab') as SettingsTabId | null;
         if (!tabParam || !TABS.some((t) => t.id === tabParam)) return;
 
-        pendingTabRef.current = tabParam;
         setActiveTab(tabParam);
-
-        const nextParams = new URLSearchParams(searchParams);
-        nextParams.delete('tab');
-        setSearchParams(nextParams, { replace: true });
-    }, [searchParams, setSearchParams]);
-
-    // Execute deferred scroll separately so clearing ?tab= does not cancel the scroll timer
-    useEffect(() => {
-        const targetTab = pendingTabRef.current;
-        if (!targetTab) return;
-        pendingTabRef.current = null;
-
         isManualScroll.current = true;
-        const timer = window.setTimeout(() => {
-            const target = document.getElementById(`section-${targetTab}`);
+
+        const scrollToTarget = () => {
+            const target = document.getElementById(`section-${tabParam}`);
             if (target) {
                 target.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }
-            window.setTimeout(() => {
-                isManualScroll.current = false;
-            }, 800);
-        }, 160);
+        };
 
-        return () => window.clearTimeout(timer);
-    }, [activeTab]);
+        const timer1 = window.setTimeout(scrollToTarget, 120);
+        // Re-align once async preferences/engine settings expand sections above the target.
+        const timer2 = window.setTimeout(() => {
+            scrollToTarget();
+            const nextParams = new URLSearchParams(searchParams);
+            nextParams.delete('tab');
+            setSearchParams(nextParams, { replace: true });
+        }, 480);
+        const unlockTimer = window.setTimeout(() => {
+            isManualScroll.current = false;
+        }, 1200);
+
+        return () => {
+            window.clearTimeout(timer1);
+            window.clearTimeout(timer2);
+            window.clearTimeout(unlockTimer);
+        };
+    }, [searchParams, setSearchParams]);
 
     const handleTabClick = (tabId: SettingsTabId) => {
         setActiveTab(tabId);

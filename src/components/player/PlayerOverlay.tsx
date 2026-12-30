@@ -138,6 +138,23 @@ export const PlayerOverlay: React.FC = () => {
     contextMenuPosRef.current = contextMenuPos;
     const lastContextMenuDismissTimeRef = useRef<number>(0);
 
+    // Sync audio normalization state directly from MPV whenever the context menu opens.
+    useEffect(() => {
+        if (!contextMenuPos) return;
+        let cancelled = false;
+        void delulu.player
+            .getMetadata()
+            .then((meta) => {
+                if (!cancelled) {
+                    setIsNormalizingAudio(Boolean(meta.audioNormalized ?? meta.audio_normalized));
+                }
+            })
+            .catch(() => {});
+        return () => {
+            cancelled = true;
+        };
+    }, [contextMenuPos]);
+
     const isDrawerOpen = useStreamStore((s) => s.isDrawerOpen);
     const setDrawerOpen = useStreamStore((s) => s.setDrawerOpen);
     const isSourcePickerOpen = useStreamStore((s) => s.isSourcePickerOpen);

@@ -72,6 +72,15 @@ export function RouteScrollManager() {
 
         // Switch active route immediately and lock out programmatic scroll events
         activeRouteRef.current = nextPath;
+
+        // Let deep-linked section scrolls (e.g. /settings?tab=updates) own the scroll position.
+        const hasSectionTarget =
+            Boolean(location.hash) || new URLSearchParams(location.search).has('tab');
+        if (hasSectionTarget) {
+            isProgrammaticScrollRef.current = false;
+            return;
+        }
+
         isProgrammaticScrollRef.current = true;
 
         // Determine target position: /random is strictly 0; otherwise fetch saved position
