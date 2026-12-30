@@ -1,10 +1,19 @@
-import React, { useState } from 'react';
-import { RefreshCw, CheckCircle2, Download, RotateCcw, AlertCircle } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { getVersion } from '@tauri-apps/api/app';
+import { open as openExternal } from '@tauri-apps/plugin-shell';
+import { delulu } from '@delulu/shell';
+import { RefreshCw, CheckCircle2, Download, RotateCcw, AlertCircle, ExternalLink } from 'lucide-react';
 import { useUpdateStore } from '../../../store/useUpdateStore';
 import { ToggleSwitch } from '../common/ToggleSwitch';
 import './UpdatesTab.css';
 
 const AUTO_UPDATE_STORAGE_KEY = 'delulu_auto_check_updates';
+
+const SOURCE_URLS = {
+    app: 'https://github.com/delulu-org/delulu_desktop',
+    core: 'https://github.com/delulu-org/delulu_core',
+    shell: 'https://github.com/delulu-org/delulu_shell_lib',
+} as const;
 
 export const UpdatesTab: React.FC = () => {
     const status = useUpdateStore((s) => s.status);
@@ -22,6 +31,37 @@ export const UpdatesTab: React.FC = () => {
             return true;
         }
     });
+    const [appVersion, setAppVersion] = useState<string>('—');
+    const [coreVersion, setCoreVersion] = useState<string>('—');
+    const [shellVersion, setShellVersion] = useState<string>('—');
+
+    useEffect(() => {
+        let cancelled = false;
+        void getVersion()
+            .then((v) => {
+                if (!cancelled && v) setAppVersion(v);
+            })
+            .catch(() => {});
+        void delulu.core
+            .getComponentVersions()
+            .then((res) => {
+                if (cancelled) return;
+                if (res.coreVersion) setCoreVersion(res.coreVersion);
+                if (res.shellVersion) setShellVersion(res.shellVersion);
+            })
+            .catch(() => {});
+        return () => {
+            cancelled = true;
+        };
+    }, []);
+
+    const handleOpenSource = async (url: string) => {
+        try {
+            await openExternal(url);
+        } catch {
+            window.open(url, '_blank', 'noopener,noreferrer');
+        }
+    };
 
     const handleAutoCheckChange = (checked: boolean) => {
         setAutoCheck(checked);
@@ -172,6 +212,32 @@ export const UpdatesTab: React.FC = () => {
                     onChange={handleAutoCheckChange}
                     ariaLabel="Automatically check for updates"
                 />
+            </div>
+
+            <div className="updates-divider" />
+
+            <div className="updates-versions-list">
+                {[
+                    { label: 'App Version', value: appVersion, url: SOURCE_URLS.app },
+                    { label: 'Core Version', value: coreVersion, url: SOURCE_URLS.core },
+                    { label: 'Shell Version', value: shellVersion, url: SOURCE_URLS.shell },
+                ].map((row) => (
+                    <div key={row.label} className="updates-version-row">
+                        <span className="updates-version-label">{row.label}</span>
+                        <div className="updates-version-right">
+                            <span className="updates-version-value">{row.value}</span>
+                            <button
+                                type="button"
+                                className="updates-source-btn"
+                                onClick={() => void handleOpenSource(row.url)}
+                                title={`Open ${row.label} source code`}
+                            >
+                                <span>Source</span>
+                                <ExternalLink size={12} />
+                            </button>
+                        </div>
+                    </div>
+                ))}
             </div>
         </div>
     );
